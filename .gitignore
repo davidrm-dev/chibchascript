@@ -1,0 +1,12 @@
+# Compilados y Ejecutables
+chibchascript
+*.o
+src/*.o
+
+# Archivos Generados por Flex y Bison
+lex.yy.c
+chibcha.tab.c
+chibcha.tab.h
+
+# macOS específicos
+.DS_Store
