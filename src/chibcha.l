@@ -4,13 +4,19 @@
 
 %{
 #include "chibcha.tab.h"
+#include "symtab.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Definida en chibcha.y: avisa al parser que este error ya se reportó aquí. */
+extern int error_lexico_pendiente;
 %}
 
 %option noyywrap
 %option yylineno
+%option nounput
+%option noinput
 
 /* --- Expresiones Regulares Base --- */
 DIGITO          [0-9]
@@ -46,7 +52,7 @@ CADENA          \"([^\"\\]|\\.)*\"
 "Izone"                 { return WHILE; }
 "Amuyiaca"              { return FOR; }
 "Ys"[ \t]+"btasqua"     { return SWITCH; }
-"A!histuc"              { return CASE; }
+"Aquyne"                { /* "Acaecer. Aquynsuca. Acaecióme, chahas aquyne" (pág. 170) */ return CASE; }
 
  /* --- 5. Funciones y Modularidad --- */
 "Bquysqua"              { return DEF_FUNC; }
@@ -55,7 +61,7 @@ CADENA          \"([^\"\\]|\\.)*\"
  /* --- 6. Excepciones y Validación --- */
 "Bquys"[ \t]+"bchibysuca" { return TRY; }
 "Cam"[ \t]+"bquysqua"     { return CATCH; }
-"Ocasac"[ \t]+"Zeguque"   { return ASSERT; }
+"Ocasac"[ \t]+"zegusqua" { /* "Entiendo que es verdad. Ocasac zegusqua" (pág. 257) */ return ASSERT; }
 
  /* --- 7. Consola/Impresión --- */
 "Muyian"[ \t]+"bgasqua"   { return PRINT; }
@@ -102,7 +108,9 @@ CADENA          \"([^\"\\]|\\.)*\"
 
  /* --- 12. Errores Léxicos --- */
 .                       { 
-                            fprintf(stderr, "Error lexico en la linea %d: Caracter no reconocido '%s'\n", yylineno, yytext);
+                            fprintf(stderr, "[LÉXICO] Error en la linea %d: Caracter no reconocido '%s'\n", yylineno, yytext);
+                            num_errores++;
+                            error_lexico_pendiente = 1;
                             return ERROR_LEXICO; 
                         }
 

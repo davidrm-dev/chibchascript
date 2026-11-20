@@ -4,6 +4,7 @@
 #include <string.h>
 
 static Scope* current_scope = NULL;
+int num_errores = 0;
 
 void init_symtab() {
     current_scope = NULL;
@@ -55,6 +56,7 @@ int add_variable(const char* name, const char* type, int line) {
     Symbol* curr = current_scope->symbols;
     while (curr != NULL) {
         if (strcmp(curr->name, name) == 0) {
+            num_errores++;
             fprintf(stderr, "[SEMÁNTICO] Error en linea %d: Redefinicion de '%s' en el mismo ambito (declarado en linea %d).\n", line, name, curr->line);
             return 0;
         }
@@ -99,11 +101,13 @@ int add_function(const char* name, const char* ret_type, const char* signature, 
     while (curr != NULL) {
         if (strcmp(curr->name, name) == 0) {
             if (!curr->is_function) {
+                num_errores++;
                 fprintf(stderr, "[SEMÁNTICO] Error en linea %d: Conflicto de nombre. '%s' ya existe como variable en linea %d.\n", line, name, curr->line);
                 return 0;
             }
             // If it is a function, check if signature matches (redefinition vs overload)
             if (curr->signature && signature && strcmp(curr->signature, signature) == 0) {
+                num_errores++;
                 fprintf(stderr, "[SEMÁNTICO] Error en linea %d: Redefinicion de funcion '%s' con la misma firma de parametros '%s' (declarada en linea %d).\n", line, name, signature, curr->line);
                 return 0;
             }

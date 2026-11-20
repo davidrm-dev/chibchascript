@@ -20,7 +20,7 @@ Bquys bchibysuca {
 }
 
 // 2. Predicados de Validación (Assert)
-Ocasac Zeguque(dividendo > 0);
-Ocasac Zeguque(divisor == 0);
+Ocasac zegusqua(dividendo > 0);
+Ocasac zegusqua(divisor == 0);
 
 Muyian bgasqua("Excepciones y predicados de validacion finalizados con exito.");
