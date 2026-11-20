@@ -10,3 +10,6 @@ chibcha.tab.h
 
 # macOS específicos
 .DS_Store
+
+# Página generada del playground
+playground/dist/
