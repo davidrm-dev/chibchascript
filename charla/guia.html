@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charla ChibchaScript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: páramo frío + oro de tunjo. Guía de estudio de una sola columna con índice fijo; los bloques del guion son una línea de tiempo. */
+:root {
+  --bg: #f2f4f1;
+  --surface: #ffffff;
+  --ink: #1c2420;
+  --muted: #5b675f;
+  --line: #d7ddd6;
+  --gold: #8a6210;
+  --gold-soft: #f3e7c8;
+  --paramo: #2f5d50;
+  --paramo-soft: #dfeae5;
+  --ok: #2e6b3a;
+  --ok-soft: #dcefdc;
+  --warn: #8a5a00;
+  --warn-soft: #f8ebcf;
+  --bad: #9b2c2c;
+  --bad-soft: #f6dddd;
+  --code-bg: #1d2622;
+  --code-ink: #e8ede9;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121714; --surface: #1a211d; --ink: #e6ebe7; --muted: #9aa69e; --line: #2d3731;
+    --gold: #e0b452; --gold-soft: #3a2f14; --paramo: #8cc4b2; --paramo-soft: #1f3530;
+    --ok: #8fd19b; --ok-soft: #1e3322; --warn: #f0c063; --warn-soft: #3a2d10; --bad: #f19a9a; --bad-soft: #3d1f1f;
+    --code-bg: #0c100e; --code-ink: #e8ede9; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121714; --surface: #1a211d; --ink: #e6ebe7; --muted: #9aa69e; --line: #2d3731;
+  --gold: #e0b452; --gold-soft: #3a2f14; --paramo: #8cc4b2; --paramo-soft: #1f3530;
+  --ok: #8fd19b; --ok-soft: #1e3322; --warn: #f0c063; --warn-soft: #3a2d10; --bad: #f19a9a; --bad-soft: #3d1f1f;
+  --code-bg: #0c100e; --code-ink: #e8ede9; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16.5px; line-height: 1.6; }
+a { color: var(--paramo); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.strip { height: 10px; background:
+  repeating-linear-gradient(135deg, var(--gold) 0 6px, transparent 6px 12px),
+  var(--paramo); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
+nav.toc { position: sticky; top: 0; align-self: start; padding: 28px 0; font-size: 14px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+nav.toc a { text-decoration: none; color: var(--muted); display: block; padding: 4px 8px; border-left: 2px solid var(--line); }
+nav.toc a:hover { color: var(--ink); border-left-color: var(--gold); }
+main { padding: 28px 0 80px; min-width: 0; }
+header.hero { padding: 8px 0 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--gold); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 92%; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; margin: 6px 0 12px; }
+h2 { font-size: 27px; font-weight: 750; margin: 0 0 14px; }
+h3 { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+section { padding: 40px 0 8px; scroll-margin-top: 8px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 66ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { font-family: var(--font-mono); font-size: 12.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); white-space: nowrap; }
+.verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.stripe-ok { border-left: 4px solid var(--ok); }
+.card.stripe-warn { border-left: 4px solid var(--warn); }
+.card.stripe-bad { border-left: 4px solid var(--bad); }
+.card p:last-child { margin-bottom: 0; }
+.card h3 { font-size: 17px; }
+ul.tight { margin: 0 0 12px; padding-left: 20px; max-width: 70ch; }
+ul.tight li { margin-bottom: 5px; }
+
+/* Guion */
+.timeline { display: grid; gap: 14px; margin-top: 10px; }
+.block { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.block .time { font-family: var(--font-mono); font-size: 13px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.block .time b { display: block; font-size: 22px; color: var(--ink); font-family: var(--font-display); }
+.block .key { margin: 8px 0 10px; padding: 8px 12px; background: var(--paramo-soft); border-radius: 6px; font-style: italic; max-width: none; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.tag.part { background: var(--gold-soft); color: var(--gold); }
+.tag.demo { background: var(--paramo-soft); color: var(--paramo); }
+.tag.loop { background: var(--bad-soft); color: var(--bad); }
+.block ul { margin: 0; padding-left: 18px; }
+.block li { margin-bottom: 4px; }
+
+pre { background: var(--code-bg); color: var(--code-ink); font-family: var(--font-mono); font-size: 14px; line-height: 1.55; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 8px 0 12px; }
+code { font-family: var(--font-mono); font-size: .92em; }
+:not(pre) > code { background: var(--paramo-soft); padding: 1px 5px; border-radius: 4px; }
+pre .k { color: #e8c063; } pre .c { color: #8fa398; } pre .s { color: #9fd3b4; }
+
+/* Tabla vocabulario */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 760px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-size: 13px; letter-spacing: .02em; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.word { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+td.pg { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); font-size: 13px; }
+.v { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.v.ok { background: var(--ok-soft); color: var(--ok); }
+.v.adapt { background: var(--warn-soft); color: var(--warn); }
+.v.bad { background: var(--bad-soft); color: var(--bad); }
+.score { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.score span { font-variant-numeric: tabular-nums; }
+
+/* Historia */
+.hist { display: grid; gap: 0; border-left: 2px solid var(--gold); margin-left: 6px; }
+.hist .ev { position: relative; padding: 0 0 16px 22px; }
+.hist .ev::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--gold); }
+.hist .yr { font-family: var(--font-display); font-weight: 750; font-size: 18px; font-variant-numeric: tabular-nums; }
+.hist .src { font-size: 13px; color: var(--muted); }
+.conf { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+.conf.hi { background: var(--ok-soft); color: var(--ok); }
+.conf.mid { background: var(--warn-soft); color: var(--warn); }
+
+.say { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.say .card h3 { font-size: 15px; }
+
+/* Checklist */
+.progress { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
+.bar { flex: 1; height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; max-width: 420px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--paramo); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+.progress output { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.study { display: grid; gap: 16px; }
+.study fieldset { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 16px 6px; margin: 0; min-width: 0; }
+.study legend { font-family: var(--font-display); font-weight: 700; font-size: 17px; padding: 0 6px; }
+.item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; }
+.item input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--paramo); }
+.item label { cursor: pointer; }
+.item .check { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.item input:checked + label > span:first-child { text-decoration: line-through; text-decoration-color: var(--muted); }
+button.reset { font: inherit; font-size: 13px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button.reset:hover { color: var(--ink); border-color: var(--muted); }
+
+.qa { display: grid; gap: 10px; }
+.qa .card h3 { font-size: 16px; }
+.qa .card p { font-size: 15px; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 16px; }
+footer ul { padding-left: 18px; }
+footer li { margin-bottom: 4px; }
+
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; }
+  nav.toc { position: static; padding: 18px 0 0; }
+  nav.toc ol { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav.toc a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+  .block { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .block .time b { display: inline; margin-right: 8px; }
+  .say { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"></div>
+<div class="wrap">
+<nav class="toc" aria-label="Secciones">
+  <ol>
+    <li><a href="#veredicto">Veredicto</a></li>
+    <li><a href="#guion">Guion por minutos</a></li>
+    <li><a href="#vocabulario">Revisión del vocabulario</a></li>
+    <li><a href="#historia">Historia verificada</a></li>
+    <li><a href="#formal">Lenguajes formales</a></li>
+    <li><a href="#repo">Arreglos al repo</a></li>
+    <li><a href="#estudio">Plan de estudio</a></li>
+    <li><a href="#preguntas">Preguntas difíciles</a></li>
+    <li><a href="#fuentes">Fuentes</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Preparación de charla · Tunja, Boyacá</div>
+  <h1>ChibchaScript: de Hunza a Flex y Bison</h1>
+  <p class="lead">Evaluación de tu charla, guion reorganizado para no perder al público, revisión de cada palabra contra el diccionario del Instituto Caro y Cuervo, y una lista de estudio para llegar seguro.</p>
+  <div class="meta">
+    <span class="chip">35 min + 5 de preguntas</span>
+    <span class="chip">24 palabras revisadas</span>
+    <span class="chip">6 pruebas compiladas y ejecutadas</span>
+  </div>
+</header>
+
+<!-- ============ VEREDICTO ============ -->
+<section id="veredicto">
+  <h2>Veredicto</h2>
+  <p>La charla tiene algo que pocas charlas técnicas tienen: una historia local, un objeto real que funciona (el analizador en C con 6 pruebas) y un mensaje que la gente se lleva a casa. El riesgo está en el orden: tal como la planteas, el público escucha unos 12 minutos de presentación personal e historia antes de ver código, y es el final de un día largo.</p>
+  <div class="verdicts">
+    <div class="card stripe-ok">
+      <h3>Lo que ya funciona</h3>
+      <ul class="tight">
+        <li>“Están sentados sobre Hunza”: un gancho local muy fuerte.</li>
+        <li>Las palabras salen de una fuente seria (Ms. 158, Caro y Cuervo).</li>
+        <li>22 de 24 palabras son fieles o adaptaciones razonables.</li>
+        <li>El código compila y las 6 pruebas pasan.</li>
+      </ul>
+    </div>
+    <div class="card stripe-warn">
+      <h3>Lo que hay que mover</h3>
+      <ul class="tight">
+        <li>Abrir con código, no con tu biografía.</li>
+        <li>Contar la historia con 4 momentos concretos, no como clase.</li>
+        <li>Hacer participar al público cada 4–6 minutos.</li>
+        <li>Llamarlo “front-end de compilador”: hoy analiza, no ejecuta.</li>
+      </ul>
+    </div>
+    <div class="card stripe-bad">
+      <h3>Lo que hay que corregir</h3>
+      <ul class="tight">
+        <li><code>Fahacuca</code> significa “acaso / por casualidad”, no “si”.</li>
+        <li><code>A!histuc</code> no aparece en el diccionario.</li>
+        <li>La prueba de errores encuentra 14 errores y al final imprime “Programa válido”.</li>
+        <li>Decir “muiscas” para el pueblo; “chibcha” es la familia de lenguas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GUION ============ -->
+<section id="guion">
+  <h2>Guion por minutos</h2>
+  <p>La idea central para mantener la atención es un <strong>bucle abierto</strong>: en el minuto 0 muestras un programa que nadie puede leer, y en el minuto 33 todo el auditorio lo lee en voz alta. Entre medio, cada bloque termina con una pregunta que el siguiente responde, y cada 4–6 minutos el público hace algo.</p>
+  <div class="tags" style="margin-top:8px">
+    <span class="tag part">Participación</span>
+    <span class="tag demo">Demo o código</span>
+    <span class="tag loop">Bucle abierto</span>
+  </div>
+
+  <div class="timeline">
+
+    <div class="block">
+      <div class="time"><b>0:00</b>1 min</div>
+      <div>
+        <div class="tags"><span class="tag loop">Abre el bucle</span><span class="tag demo">Código</span></div>
+        <h3>Arranque en frío: un programa que nadie entiende</h3>
+        <p>No digas tu nombre todavía. Pon esto en pantalla, en silencio, 5 segundos:</p>
+<pre><span class="k">Cubun</span> saludo = <span class="s">"Hola, Hunza"</span>;
+<span class="k">Ocasa</span> estamosAqui = <span class="k">Ocanxinga</span>;
+
+<span class="k">Fahacuca</span> (estamosAqui) {
+    <span class="k">Muyian bgasqua</span>(saludo);
+} <span class="k">Zac</span> {
+    <span class="k">Muyian bgasqua</span>(<span class="s">"Yenza"</span>);
+}</pre>
+        <p>“¿Alguien sabe qué lenguaje es este? … No es Python, no es Rust. En 30 minutos todos ustedes lo van a poder leer en voz alta.” (Probado: el compilador lo acepta.)</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>1:00</b>1 min</div>
+      <div>
+        <h3>Quién soy (corto)</h3>
+        <ul>
+          <li>Nombre, qué haces hoy, y <strong>una sola</strong> cosa de tu trabajo en comunidad que conecte con el tema (por ejemplo, por qué te importa enseñar).</li>
+          <li>El resto (charlas, comunidades, logros) va en la diapositiva final con QR a tu LinkedIn. No pude abrir tu perfil (LinkedIn bloquea el acceso automático), así que este texto lo completas tú.</li>
+          <li>Plantilla: “Soy David, [rol] y [comunidad]. Me gusta [una frase]. Hoy no les vengo a hablar de IA.”</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>2:00</b>2 min</div>
+      <div>
+        <div class="tags"><span class="tag part">Manos arriba</span></div>
+        <h3>Descanso dopamínico</h3>
+        <ul>
+          <li>“Llevamos todo el día hablando de computadoras e IA. Les propongo un descanso: algo que aprendí de nuestra cultura.”</li>
+          <li>Manos arriba: ¿quién es de Boyacá? ¿De Cundinamarca? ¿Quién tiene abuelos de por aquí?</li>
+          <li>Segunda ronda: “Levanten la mano si hoy dijeron una palabra muisca.” Casi nadie la levanta. Entonces: <em>Boyacá, Tunja, Sogamoso, Duitama, Chía, Zipaquirá, Guatavita, Iguaque</em>, y en la cocina <em>curuba</em>, en la construcción <em>guadua</em>. “Todos la levantan ahora.”</li>
+        </ul>
+        <p class="key">Frase clave: hablamos muisca todos los días sin saberlo.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>4:00</b>4 min</div>
+      <div>
+        <div class="tags"><span class="tag part">Adivinen</span></div>
+        <h3>Bajo nuestros pies: Hunza</h3>
+        <ul>
+          <li>Tunja se llamaba <strong>Hunza</strong>, sede del <strong>zaque</strong>, que gobernaba el norte del territorio muisca; el <strong>zipa</strong> gobernaba el sur desde Bacatá (Bogotá).</li>
+          <li>Lugares que pueden visitar mañana: los Cojines del Zaque y el Pozo de Hunzahúa (Pozo de Donato) en Tunja; el Templo del Sol reconstruido en Sogamoso.</li>
+          <li>Dioses (máximo 4, con una imagen cada uno): <strong>Chiminigagua</strong> (la luz creadora), <strong>Bachué</strong> (la madre, que sale de la laguna de Iguaque, aquí en Boyacá), <strong>Sué</strong> (el sol) y <strong>Chía</strong> (la luna). Bochica si te sobra tiempo.</li>
+          <li>Aclara en una frase que estos relatos nos llegaron sobre todo por cronistas españoles. Te da credibilidad.</li>
+        </ul>
+        <p>Participación: “¿Qué creen que significa <em>muysca</em>?” Respuesta del diccionario: <strong>gente, hombre</strong> (pág. 266 y 271). Y <em>muysccubun</em>, el nombre del idioma, es “la palabra de la gente”.</p>
+        <p class="key">Pregunta que deja abierta: si había un pueblo y un idioma, ¿por qué hoy nadie lo habla?</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>8:00</b>5 min</div>
+      <div>
+        <h3>Cómo se pierde una lengua (cuatro momentos)</h3>
+        <p>Cuéntalo como una historia con giros, no como una lista de fechas:</p>
+        <ul>
+          <li><strong>1537–1539, la conquista.</strong> Llegan las tropas de Jiménez de Quesada, cae el zaque, se quema el Templo del Sol y se funda Tunja sobre Hunza. En el primer siglo la población indígena se reduce a una quinta parte.</li>
+          <li><strong>1580–1619, la paradoja.</strong> La Corona crea una cátedra de lengua muisca en Santafé y ordena no ordenar sacerdotes que no la hablen. Fray Bernardo de Lugo publica la gramática en 1619. La lengua se escribe… para evangelizar. Casi todo lo que sabemos hoy lo escribieron quienes querían cambiar la religión de sus hablantes.</li>
+          <li><strong>1770, la prohibición.</strong> Una Real Cédula de Carlos III ordena que se dejen de hablar las lenguas indígenas y se use solo el castellano. Hacia el siglo XVIII el muisca deja de hablarse como lengua materna.</li>
+          <li><strong>1787, el giro inesperado.</strong> Catalina la Grande de Rusia quiere un diccionario de todas las lenguas del mundo y pide las gramáticas americanas. Mutis hace copiar los manuscritos para enviarlos y guarda los originales en Santafé. Gracias en parte a eso sobrevivieron.</li>
+        </ul>
+        <p>Qué se pierde con una lengua: una forma de pensar. Dos ejemplos del diccionario que le gustan a un público técnico:</p>
+        <ul>
+          <li>Para “verdad” hay tres palabras: <em>ocasa</em> (sustantivo), <em>aguesnuque</em> (verbo) y <em>ocanxinga</em> (adverbio) (pág. 159–160).</li>
+          <li>Contaban en base 20: <em>gueta</em> es veinte, como los dedos de manos y pies.</li>
+        </ul>
+        <p class="key">Frase clave: una lengua no muere cuando muere su último hablante; empieza a morir cuando se prohíbe enseñarla.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>13:00</b>3 min</div>
+      <div>
+        <div class="tags"><span class="tag part">Pronuncien conmigo</span></div>
+        <h3>La recuperación: ingeniería inversa de una lengua</h3>
+        <ul>
+          <li><strong>1871</strong>: Ezequiel Uricoechea publica en París una gramática chibcha armada con manuscritos antiguos.</li>
+          <li><strong>1987</strong>: María Stella González de Pérez edita en el Instituto Caro y Cuervo el manuscrito anónimo 158, el libro que usaste (reedición digital de 2019).</li>
+          <li><strong>2008 en adelante</strong>: el grupo Muysccubun y Diego Gómez publican un diccionario muisca–español en línea con miles de entradas; hay cursos en la Sociedad Geográfica de Colombia.</li>
+          <li><strong>Hoy</strong>: los cabildos muiscas (Suba, Bosa, Cota, Chía, Sesquilé) trabajan en la revitalización; en Cota hay un colegio que enseña la lengua. La Constitución de 1991 (art. 10) y la Ley 1381 de 2010 protegen las lenguas nativas.</li>
+          <li>Pon 15–20 segundos del video del taller de pronunciación y pide que repitan contigo dos palabras: <em>Muyian bgasqua</em> y <em>Ocanxinga</em>.</li>
+        </ul>
+        <p class="key">Puente al código: recuperar el muisca es como reconstruir un sistema del que solo quedan los manuales, sin nadie que lo ejecute. Un lenguaje de programación es lo contrario: <strong>es</strong> su manual.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>16:00</b>6 min</div>
+      <div>
+        <div class="tags"><span class="tag part">Sean el parser</span></div>
+        <h3>¿Qué es un lenguaje formal?</h3>
+        <ul>
+          <li>Lengua natural: tiene reglas, pero los hablantes las usan sin escribirlas, y tolera ambigüedad. Ejemplo: “Vi al hombre con el telescopio”. ¿Quién tiene el telescopio?</li>
+          <li>Lenguaje formal: un <strong>alfabeto</strong>, unas <strong>reglas</strong> escritas (una gramática) y cero ambigüedad. Ejemplo: <code>2 + 3 * 4</code>. Pregunta al público cuánto da. Si alguien dice 20, ya tienes el ejemplo de por qué la gramática define precedencia.</li>
+          <li>La jerarquía de Chomsky en una diapositiva: expresiones regulares (palabras sueltas) → gramáticas libres de contexto (frases con estructura) → reglas que dependen del contexto (“no puedes usar una variable que no declaraste”).</li>
+          <li>¿Quién funciona así? Todos. PHP, PostgreSQL y Bash usan analizadores generados con Bison o yacc, como el tuyo. GCC usó Bison hasta 2006. Python usa un parser PEG desde la versión 3.9. Ruby cambió a uno escrito a mano (Prism) en 3.4. JSON está definido por una gramática.</li>
+          <li>Conexión con la IA del resto del día: los modelos de lenguaje también parten el texto en <em>tokens</em>, y cuando les pides JSON válido, herramientas como llama.cpp limitan la salida con una gramática formal.</li>
+        </ul>
+        <p class="key">Frase clave: saber cómo funciona un lenguaje formal es entender por qué tu compilador se queja, cómo funciona una regex y por qué existe la inyección SQL.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>22:00</b>9 min</div>
+      <div>
+        <div class="tags"><span class="tag demo">Demo en vivo</span><span class="tag part">Encuentren el error</span></div>
+        <h3>ChibchaScript por dentro</h3>
+        <p>Una diapositiva con el recorrido: <code>código .ch → léxico (Flex) → sintáctico (Bison) → semántico (tabla de símbolos) → [generación de código: siguiente paso]</code>.</p>
+        <ol style="padding-left:18px;margin:0 0 10px">
+          <li><strong>Léxico.</strong> Muestra una sola línea: <code>"Fahacuca" { return IF; }</code>. “Aquí una palabra de un manuscrito del siglo XVII se convierte en un token.” Luego las palabras compuestas: <code>"Muyian"[ \t]+"bgasqua"</code>. Los verbos muiscas son compuestos, y eso obligó a que el analizador léxico aceptara palabras clave de dos palabras.</li>
+          <li><strong>Sintáctico.</strong> La regla del <code>Fahacuca … Zac</code> en Bison, y las líneas <code>%left '+' '-'</code> / <code>%left '*' '/'</code> que responden el <code>2 + 3 * 4</code> de antes.</li>
+          <li><strong>Semántico.</strong> Corre <code>tests/test_flow_shadowing.ch</code> y muestra cómo se entra y sale de los ámbitos.</li>
+          <li><strong>Juego.</strong> Proyecta este programa y pide que encuentren el error:</li>
+        </ol>
+<pre><span class="k">Histuca</span> gueta = 20;
+<span class="k">Amuyiaca</span> (<span class="k">Histuca</span> i = 0 ; i &lt; gueta ; i = i + 1) {
+    <span class="k">Muyian bgasqua</span>(i)
+}</pre>
+        <p>Falta el <code>;</code> en la línea 3, pero el compilador responde <code>Error en la linea 4: … inesperado '}', se esperaba ';'</code>. Para mostrar el léxico, usa <code>./chibchascript --tokens archivo.ch</code>. Pregunta: “¿Por qué dice línea 4?” Porque el analizador solo descubre el error cuando ve el siguiente token. Ahí entienden por qué los compiladores a veces señalan la línea equivocada. (Probado con tu compilador.)</p>
+        <p><strong>La historia de diseño:</strong> “Busqué ‘si’ en el diccionario y encontré <em>Fahacuca</em>, que significa ‘acaso’. Luego descubrí que en muisca el ‘si’ condicional no es una palabra: es la partícula <em>-nan</em> pegada al verbo (<em>zebquysquanan</em>: ‘si yo estoy haciendo’). Es como un lenguaje donde el <code>if</code> va pegado al final de la instrucción, como el <code>puts "x" if listo</code> de Ruby.” Este error convertido en hallazgo es probablemente el mejor momento de toda la charla.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>31:00</b>3 min</div>
+      <div>
+        <div class="tags"><span class="tag loop">Cierra el bucle</span><span class="tag part">Lectura en coro</span></div>
+        <h3>Cierre</h3>
+        <ul>
+          <li>Vuelve a poner el programa del minuto 0. “Ahora léanlo conmigo.” Lean juntos: <em>Fahacuca estamosAqui… Muyian bgasqua saludo</em>. Traduce: “Acaso estamos aquí: descubre el saludo.”</li>
+          <li>Mensaje: el software también puede preservar cultura. Para crear un lenguaje no hace falta magia negra: hacen falta reglas claras, como las que escribieron hace 400 años los que documentaron el muisca.</li>
+          <li>Llamado a la acción: QR al repositorio, QR al diccionario Muysccubun, invitación a proponer palabras con su página del diccionario.</li>
+          <li>Termina con una palabra muisca, no con “gracias, ¿preguntas?”.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="time"><b>34:00</b>5 min</div>
+      <div>
+        <h3>Preguntas</h3>
+        <p>Ten preparadas las respuestas de la sección <a href="#preguntas">Preguntas difíciles</a>. Si nadie pregunta, lanza tú la primera: “Me preguntaron una vez si esto corre de verdad…”</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Si te dan solo 25 minutos</h3>
+    <p>Recorta la recuperación a 1 minuto (solo Uricoechea, Caro y Cuervo y Muysccubun), deja los dioses en dos (Bachué y Sué), y en la demo quédate con el léxico y el juego del error. No recortes el arranque ni el cierre: son los que hacen que la charla se recuerde.</p>
+  </div>
+</section>
+
+<!-- ============ VOCABULARIO ============ -->
+<section id="vocabulario">
+  <h2>Revisión del vocabulario</h2>
+  <p>Busqué cada palabra de <code>chibcha.l</code> en el PDF del <em>Diccionario y gramática chibcha</em> (Ms. 158, ed. M. S. González de Pérez, Caro y Cuervo). La página es la impresa en el libro; en el visor del PDF es esa más 44.</p>
+  <div class="score">
+    <span class="v ok">Fiel: 15</span>
+    <span class="v adapt">Adaptación válida: 7</span>
+    <span class="v bad">Revisar: 2</span>
+  </div>
+  <p>Una adaptación no es un error: es una metáfora. Basta con decir en la charla que ChibchaScript está <em>inspirado</em> en el muisca y no es una traducción.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Concepto</th><th>Palabra</th><th>Lo que dice el diccionario</th><th>Pág.</th><th>Veredicto</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td>int</td><td class="word">Histuca</td><td>“Entero. Histuca. Es como adverbio”; “todo entero: histuc azonuca”</td><td class="pg">258</td><td><span class="v adapt">Adaptación</span></td><td>Significa entero como “completo”. El juego de palabras con “número entero” solo funciona en español. Cuéntalo, es simpático.</td></tr>
+      <tr><td>float</td><td class="word">Azunga</td><td>“Poco, esto es, poco pedazo. Azunga [o] ingue azunga. Es verbo”</td><td class="pg">297</td><td><span class="v adapt">Adaptación</span></td><td>“Un pedazo” describe bien una fracción. Ojo: en el libro es verbo.</td></tr>
+      <tr><td>bool</td><td class="word">Ocasa</td><td>“Verdad. Ocasa”; “ocasa es nombre y significa la verdad”</td><td class="pg">332, 160</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>string</td><td class="word">Cubun</td><td>“Palabra. Cubun”; “cubun, la lengua de los indios”</td><td class="pg">287, 73</td><td><span class="v ok">Fiel</span></td><td>Muy bueno: el idioma se llama <em>muysc cubun</em>.</td></tr>
+      <tr><td>vector</td><td class="word">Suna</td><td>“Camellón. Suna gue. Dícese suna ata, suna boza, suna mica”</td><td class="pg">207</td><td><span class="v ok">Fiel</span></td><td>Un camellón contado “uno, dos, tres” es literalmente un arreglo indexado.</td></tr>
+      <tr><td>matriz</td><td class="word">Achunoca</td><td>“Amontonada cosa. Achunoca”</td><td class="pg">186</td><td><span class="v adapt">Adaptación</span></td><td>Montón no es cuadrícula, pero funciona como imagen.</td></tr>
+      <tr><td>true</td><td class="word">Ocanxinga</td><td>“Ciertamente. Aguesnuc ocanxinga”; “es adverbio y significa verdaderamente”</td><td class="pg">225, 160</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>false</td><td class="word">Yenza</td><td>“Mentira. Yenza [o] chihiscago”</td><td class="pg">278</td><td><span class="v ok">Fiel</span></td><td>Opción más simétrica: <em>Ocas nza</em>, “falso es” (pág. 262).</td></tr>
+      <tr><td>sum</td><td class="word">Hatan</td><td>“Ayuntar. Hatan bquysqua”; “Juntarse en uno. Hatan chiquynsuca”</td><td class="pg">179, 272</td><td><span class="v adapt">Adaptación</span></td><td><em>Hatan</em> es la partícula de “juntar” dentro de un verbo compuesto.</td></tr>
+      <tr><td>prod</td><td class="word">Fiec agasqua</td><td>“Multiplicarse. Fiec agasqua”</td><td class="pg">281</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>max</td><td class="word">Cuhuma</td><td>“Grande. Cuhuma”</td><td class="pg">266</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>min</td><td class="word">Inguezunga</td><td>“Chica cosa. Inguezunga”</td><td class="pg">225</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>if</td><td class="word">Fahacuca</td><td>“Acaso. Fahacuca [o] pquynuca”; “En vano. Hacazaca [o] fahacuca”</td><td class="pg">170, 258</td><td><span class="v bad">Revisar</span></td><td>En el español de 1600, “acaso” es “por casualidad”. El “si” condicional es la partícula <em>-nan</em> pegada al verbo (pág. 89). Puedes conservar la palabra y contar la historia.</td></tr>
+      <tr><td>else</td><td class="word">Zac</td><td>“Sino que. Pónese esta negación, zac, añadida al nombre o verbo”</td><td class="pg">319</td><td><span class="v adapt">Adaptación</span></td><td>Es un sufijo de negación, no una palabra suelta. El sentido “sino que” encaja bien con else.</td></tr>
+      <tr><td>while</td><td class="word">Izone</td><td>“Durar. Izone [o] isucune”</td><td class="pg">244</td><td><span class="v ok">Fiel</span></td><td>“Mientras dure” describe muy bien un while.</td></tr>
+      <tr><td>for</td><td class="word">Amuyiaca</td><td>“Otra vez. Amuyiaca”; “Vez segunda. Amuyiaca”</td><td class="pg">286</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>switch</td><td class="word">Ys btasqua</td><td>“Escoger. Ys btasqua [o] ys zebiosuca”</td><td class="pg">259</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>case</td><td class="word">A!histuc</td><td>No aparece. Solo están <em>histuc</em> (entero) y <em>afihistuc</em> (al mismo tiempo, pág. 184)</td><td class="pg">—</td><td><span class="v bad">Revisar</span></td><td>Propuesta: <em>Aquyne</em>, de “Acaecer. Aquynsuca. Acaecióme, chahas aquyne” (pág. 170). Un <code>case</code> es “lo que acontece”. Además, el <code>!</code> se confunde con el operador NOT.</td></tr>
+      <tr><td>def</td><td class="word">Bquysqua</td><td>“Hacer. Bquysqua, bquy, quyu…”</td><td class="pg">269</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>return</td><td class="word">Zuhuscansuca</td><td>“Volver al lugar o del lugar. Zuhuscansuca”</td><td class="pg">198</td><td><span class="v ok">Fiel</span></td><td>Precioso: un return es volver al lugar desde donde te llamaron.</td></tr>
+      <tr><td>try</td><td class="word">Bquys bchibysuca</td><td>“Probar a hacer. Bquys bchibysuca”</td><td class="pg">304</td><td><span class="v ok">Fiel</span></td><td>La mejor del lenguaje.</td></tr>
+      <tr><td>catch</td><td class="word">Cam bquysqua</td><td>“Asir. Cam bzasqua [o] cam bquysqua”; “Coger, esto es asir. Cam bquysqua”</td><td class="pg">196</td><td><span class="v ok">Fiel</span></td><td></td></tr>
+      <tr><td>assert</td><td class="word">Ocasac Zeguque</td><td>“Entendí que era verdad. Ocasac zeguque. Entiendo que es verdad. Ocasac zegusqua”</td><td class="pg">257</td><td><span class="v adapt">Adaptación</span></td><td>Está en pasado (“creí que era verdad”). El presente <em>Ocasac zegusqua</em> encaja mejor con un assert. La Z mayúscula es inconsistente con las demás.</td></tr>
+      <tr><td>print</td><td class="word">Muyian bgasqua</td><td>“Descubrir alguna cosa, hacer que aparezca, aclararla. Muyian bgasqua”</td><td class="pg">233</td><td><span class="v adapt">Adaptación</span></td><td>“Hacer que aparezca” es casi perfecto para print. Lo marco como adaptación solo porque es “descubrir”, no “escribir”.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-top:12px">También vale la pena contar la conjugación: <em>zebquysqua</em> (yo hago), <em>umquysqua</em> (tú haces), <em>abquysqua</em> (él hace), <em>chibquysqua</em> (nosotros hacemos), <em>mibquysqua</em> (ustedes hacen). El verbo cambia por prefijos, como un lenguaje aglutinante. Explica por qué las palabras clave son tan largas.</p>
+</section>
+
+<!-- ============ HISTORIA ============ -->
+<section id="historia">
+  <h2>Historia verificada</h2>
+  <p>Cada hecho lleva su nivel de confianza. <span class="conf hi">Alta</span> viene de fuente primaria o académica (el propio libro o una universidad). <span class="conf mid">Media</span> viene de fuentes secundarias que no coinciden del todo: dilo con “alrededor de” o “según”.</p>
+  <div class="hist">
+    <div class="ev"><div class="yr">1537 <span class="conf mid">Media</span></div><p>Las tropas de Gonzalo Jiménez de Quesada llegan a Hunza; el zaque Quemuenchatocha es capturado. Ese mismo año se quema el Templo del Sol en Sogamoso.</p><div class="src">Wikipedia (Tunja, Conquista de los muiscas); Universidad Nacional sobre Sogamoso.</div></div>
+    <div class="ev"><div class="yr">1539 <span class="conf hi">Alta</span></div><p>6 de agosto: Gonzalo Suárez Rendón funda Tunja sobre la antigua Hunza.</p></div>
+    <div class="ev"><div class="yr">Siglo XVI <span class="conf mid">Media</span></div><p>En el primer siglo de conquista la población indígena se reduce a una quinta parte.</p><div class="src">Blog del Archivo Histórico, Universidad del Rosario.</div></div>
+    <div class="ev"><div class="yr">1547 <span class="conf hi">Alta</span></div><p>Primera orden de evangelizar a los indígenas en su lengua nativa.</p><div class="src">Diccionario y gramática chibcha, nota 7, pág. 10.</div></div>
+    <div class="ev"><div class="yr">1580 <span class="conf hi">Alta</span></div><p>Real cédula que crea la cátedra de lengua general (muisca) en Santafé: no se ordena sacerdote a quien no sepa la lengua.</p><div class="src">Ídem, nota 8, pág. 10.</div></div>
+    <div class="ev"><div class="yr">1619 <span class="conf hi">Alta</span></div><p>Fray Bernardo de Lugo publica en Madrid la <em>Gramática en la lengua general del Nuevo Reino, llamada mosca</em>. Para esa época, cerca del 60 % de los indígenas ya no necesitaba intérprete.</p><div class="src">Universidad del Rosario; Diccionario, estudio introductorio.</div></div>
+    <div class="ev"><div class="yr">Mediados de 1600 <span class="conf hi">Alta</span></div><p>Fecha estimada de la letra del manuscrito anónimo 158, el que usaste. Está incompleto (no tiene la letra B): era una obra en elaboración.</p><div class="src">Diccionario, págs. 8–9.</div></div>
+    <div class="ev"><div class="yr">1770 <span class="conf hi">Alta</span></div><p>Real Cédula de Carlos III que prohíbe volver a hablar las lenguas indígenas. La autora del libro corrige la fecha de 1783 que daban otros autores tras consultar la cédula directamente.</p><div class="src">Diccionario, nota 7; Universidad del Rosario. Algunas fuentes dan 16 de abril y otras 10 de mayo de 1770.</div></div>
+    <div class="ev"><div class="yr">Siglo XVIII <span class="conf mid">Media</span></div><p>El muisca deja de hablarse como lengua materna. Las fuentes no coinciden (algunas dicen finales del XVII). Di “hacia el siglo XVIII”.</p></div>
+    <div class="ev"><div class="yr">1787 <span class="conf hi">Alta</span></div><p>Carlos III ordena enviar a España las obras sobre lenguas indígenas para Catalina II de Rusia, que preparaba un diccionario universal (el de Pallas). Mutis hace sacar copias y conserva los originales.</p><div class="src">Diccionario, nota 11, pág. 11.</div></div>
+    <div class="ev"><div class="yr">1871 <span class="conf hi">Alta</span></div><p>Ezequiel Uricoechea publica en París su gramática chibcha a partir de manuscritos antiguos. La colección del Caro y Cuervo donde salió tu libro lleva su nombre.</p></div>
+    <div class="ev"><div class="yr">1987 / 2019 <span class="conf hi">Alta</span></div><p>El Instituto Caro y Cuervo publica el Ms. 158 editado por María Stella González de Pérez; en 2019 sale la edición digital interactiva.</p></div>
+    <div class="ev"><div class="yr">1991 / 2010 <span class="conf hi">Alta</span></div><p>La Constitución (art. 10) declara oficiales las lenguas de los grupos étnicos en sus territorios. La Ley 1381 de 2010 protege las lenguas nativas.</p></div>
+    <div class="ev"><div class="yr">2008 → hoy <span class="conf mid">Media</span></div><p>El grupo Muysccubun y Diego Gómez publican un diccionario muisca–español en línea; Gómez dicta cursos en la Sociedad Geográfica de Colombia. Los cabildos muiscas de Suba, Bosa, Cota, Chía y Sesquilé trabajan en la revitalización; en Cota hay un colegio que enseña la lengua.</p></div>
+  </div>
+
+  <h3 style="margin-top:18px">Cómo decirlo bien</h3>
+  <div class="say">
+    <div class="card stripe-bad">
+      <h3>Evita</h3>
+      <ul class="tight">
+        <li>“Los chibchas” para el pueblo.</li>
+        <li>“Los muiscas desaparecieron.”</li>
+        <li>“El muisca es una lengua muerta” sin matiz.</li>
+        <li>“Así se pronunciaba” (nadie lo sabe con certeza).</li>
+        <li>Fechas exactas donde las fuentes no coinciden.</li>
+      </ul>
+    </div>
+    <div class="card stripe-ok">
+      <h3>Di</h3>
+      <ul class="tight">
+        <li>“Los muiscas”; chibcha es la familia de lenguas, a la que también pertenecen el u’wa y el kogui.</li>
+        <li>“Hoy hay comunidades muiscas organizadas en cabildos.”</li>
+        <li>“Una lengua sin hablantes nativos que está en proceso de revitalización.”</li>
+        <li>“Una aproximación a la pronunciación.”</li>
+        <li>“Hacia el siglo XVIII”, “según el manuscrito”.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORMAL ============ -->
+<section id="formal">
+  <h2>Lenguajes formales: lo que tienes que poder explicar</h2>
+  <p>Esta es la parte técnica que el público te va a cuestionar. Cada punto conecta con un archivo de tu repositorio.</p>
+  <div class="verdicts">
+    <div class="card">
+      <h3>Alfabeto, cadena, lenguaje</h3>
+      <p>Un alfabeto Σ es un conjunto de símbolos. Un lenguaje es un conjunto de cadenas sobre ese alfabeto. ChibchaScript es el conjunto de todos los programas que tu gramática acepta.</p>
+    </div>
+    <div class="card">
+      <h3>Gramática G = (N, Σ, P, S)</h3>
+      <p>No terminales (<code>sentencia</code>, <code>expresion</code>), terminales (los tokens), producciones (las reglas de <code>chibcha.y</code>) y símbolo inicial (<code>programa</code>).</p>
+    </div>
+    <div class="card">
+      <h3>Tipo 3: regulares → léxico</h3>
+      <p>Expresiones regulares y autómatas finitos. Es lo que hace Flex en <code>chibcha.l</code>: <code>{LETRA}({LETRA}|{DIGITO})*</code>. Regla de la coincidencia más larga: por eso <code>Histuca</code> es palabra clave y no identificador.</p>
+    </div>
+    <div class="card">
+      <h3>Tipo 2: libres de contexto → sintaxis</h3>
+      <p>Gramáticas BNF y autómatas de pila. Bison genera un parser LALR(1): lee de izquierda a derecha, deriva por la derecha y mira 1 token adelante.</p>
+    </div>
+    <div class="card">
+      <h3>Lo que la gramática no ve → semántica</h3>
+      <p>“Declarar antes de usar” no se puede expresar con una gramática libre de contexto. Por eso existe <code>symtab.c</code>: pila de ámbitos, ocultación de variables (shadowing) y sobrecarga por firma de tipos.</p>
+    </div>
+    <div class="card">
+      <h3>Ambigüedad y precedencia</h3>
+      <p><code>%left</code> y <code>%right</code> en Bison resuelven conflictos desplazamiento/reducción y definen que <code>*</code> va antes que <code>+</code>. Conoce el ejemplo del “else colgante”.</p>
+    </div>
+    <div class="card">
+      <h3>Recuperación de errores</h3>
+      <p>El token especial <code>error</code> y <code>yyerrok</code> permiten seguir analizando después de un error. Es la razón por la que la prueba de errores reporta 14 y no se detiene en el primero.</p>
+    </div>
+    <div class="card">
+      <h3>Compilador, intérprete, transpilador</h3>
+      <p>Front-end (léxico, sintáctico, semántico) → representación intermedia → optimización → generación de código. ChibchaScript cubre el front-end. Un intérprete ejecuta el árbol; un transpilador lo traduce a otro lenguaje.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPO ============ -->
+<section id="repo">
+  <h2>Arreglos al repositorio antes de la charla</h2>
+  <p><strong>Actualización, 11 de noviembre:</strong> los puntos 1 a 6 ya están arreglados en tu copia local del repositorio, sin commit todavía. <code>make test</code> pasa las 6 pruebas, y la prueba de errores reporta exactamente sus 8 errores, uno por cada caso, cada uno con una nota de recuperación. Queda pendiente el punto 7. Así estaba antes:</p>
+  <div class="timeline">
+    <div class="card stripe-bad">
+      <h3>1. La prueba de errores termina diciendo “Programa válido”</h3>
+      <p><code>tests/test_errors.ch</code> reporta 14 errores (léxicos, sintácticos y semánticos) y al final imprime <code>Programa valido sin errores sintacticos</code>. Como las reglas de recuperación llaman a <code>yyerrok</code>, <code>yyparse()</code> devuelve 0. Solución: un contador global <code>int num_errores</code> que aumente en <code>yyerror()</code> y en cada error semántico de <code>symtab.c</code>; el mensaje final depende de ese contador.</p>
+    </div>
+    <div class="card stripe-warn">
+      <h3>2. Los mensajes salen desordenados</h3>
+      <p>Los errores van a <code>stderr</code> y el resto a <code>stdout</code>, así que en la terminal los errores aparecen antes que “Compilando archivo…”. Agrega <code>setvbuf(stdout, NULL, _IONBF, 0);</code> al inicio de <code>main</code>.</p>
+    </div>
+    <div class="card stripe-warn">
+      <h3>3. La variable del <code>Amuyiaca</code> queda en el ámbito global</h3>
+      <p>En <code>test_flow_shadowing.ch</code>, la <code>i</code> del for aparece entre los símbolos globales al final, porque la declaración se registra antes de que el bloque abra su ámbito. Abre el ámbito antes de la declaración del for.</p>
+    </div>
+    <div class="card stripe-warn">
+      <h3>4. Dos mensajes por cada error de sintaxis</h3>
+      <p>Sale <code>syntax error</code> y luego el mensaje propio. Con <code>%define parse.error verbose</code> Bison dice qué token esperaba, y puedes quitar el mensaje duplicado.</p>
+    </div>
+    <div class="card stripe-warn">
+      <h3>5. Vocabulario</h3>
+      <p>Cambiar <code>A!histuc</code> por <code>Aquyne</code>. Opcional: <code>Ocasac zegusqua</code> en lugar de <code>Ocasac Zeguque</code>. Agrega una columna de páginas al PDF de términos.</p>
+    </div>
+    <div class="card stripe-ok">
+      <h3>6. README y un modo <code>--tokens</code></h3>
+      <p>No hay README: quien escanee el QR no sabrá cómo compilarlo. Agrega qué es, <code>make</code>, <code>./chibchascript tests/test_basic_types.ch</code>, la tabla de vocabulario con fuentes y créditos al Caro y Cuervo y a Muysccubun. Un modo <code>--tokens</code> que imprima cada token mientras se lee haría la demo del léxico mucho más visual.</p>
+    </div>
+    <div class="card stripe-ok">
+      <h3>7. Opcional, de alto impacto: que <code>Muyian bgasqua</code> imprima</h3>
+      <p>Hoy el lenguaje valida programas pero no los ejecuta. Si construyes un árbol sintáctico y un intérprete pequeño (aunque solo cubra variables, if, while e impresión), el cierre de la charla puede ser un “Hola, Hunza” en la pantalla. Si no te da el tiempo, llámalo “front-end de compilador” y preséntalo como siguiente paso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESTUDIO ============ -->
+<section id="estudio">
+  <h2>Plan de estudio</h2>
+  <p>Marca cada punto cuando puedas responder su pregunta de control <strong>sin mirar notas</strong>. Tus marcas se guardan en este navegador.</p>
+  <div class="progress">
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <output id="count" aria-live="polite">0 / 0</output>
+    <button class="reset" type="button" id="reset">Desmarcar todo</button>
+  </div>
+
+  <div class="study" id="study">
+    <fieldset>
+      <legend>1 · Historia y cultura</legend>
+      <div class="item"><input type="checkbox" id="h1"><label for="h1"><span>Diferencia entre muisca, chibcha y muysccubun.</span><span class="check">Control: ¿por qué no se dice “los chibchas”?</span></label></div>
+      <div class="item"><input type="checkbox" id="h2"><label for="h2"><span>Zaque y zipa, Hunza y Bacatá.</span><span class="check">Control: ¿quién gobernaba en Tunja y quién en Bogotá?</span></label></div>
+      <div class="item"><input type="checkbox" id="h3"><label for="h3"><span>Cuatro deidades: Chiminigagua, Bachué, Sué, Chía (y Bochica).</span><span class="check">Control: ¿de qué laguna boyacense sale Bachué?</span></label></div>
+      <div class="item"><input type="checkbox" id="h4"><label for="h4"><span>Lugares muiscas en Tunja y Sogamoso.</span><span class="check">Control: nombra dos sitios en Tunja y uno en Sogamoso.</span></label></div>
+      <div class="item"><input type="checkbox" id="h5"><label for="h5"><span>Las fechas 1537, 1539, 1580, 1619, 1770, 1787.</span><span class="check">Control: cuenta los cuatro momentos de la pérdida en 90 segundos.</span></label></div>
+      <div class="item"><input type="checkbox" id="h6"><label for="h6"><span>La anécdota de Catalina II y Mutis.</span><span class="check">Control: ¿por qué una emperatriz rusa ayudó a salvar manuscritos muiscas?</span></label></div>
+      <div class="item"><input type="checkbox" id="h7"><label for="h7"><span>Quién recupera hoy la lengua: Uricoechea, Caro y Cuervo, Muysccubun, cabildos.</span><span class="check">Control: nombra cinco cabildos muiscas.</span></label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · La lengua</legend>
+      <div class="item"><input type="checkbox" id="l1"><label for="l1"><span>Qué es una lengua aglutinante y cómo funcionan los prefijos de persona.</span><span class="check">Control: conjuga <em>bquysqua</em> en cinco personas.</span></label></div>
+      <div class="item"><input type="checkbox" id="l2"><label for="l2"><span>El condicional <em>-nan</em> y por qué <em>Fahacuca</em> es “acaso”.</span><span class="check">Control: cuenta la historia del if en 60 segundos.</span></label></div>
+      <div class="item"><input type="checkbox" id="l3"><label for="l3"><span>Las tres palabras para “verdad”.</span><span class="check">Control: ocasa, aguesnuque y ocanxinga, ¿qué clase de palabra es cada una?</span></label></div>
+      <div class="item"><input type="checkbox" id="l4"><label for="l4"><span>Contar del 1 al 10 y el 20 (<em>gueta</em>).</span><span class="check">Control: ¿por qué base 20?</span></label></div>
+      <div class="item"><input type="checkbox" id="l5"><label for="l5"><span>Pronunciación aproximada de las 24 palabras clave (con el video del taller).</span><span class="check">Control: grábate diciéndolas y compáralas con el video.</span></label></div>
+      <div class="item"><input type="checkbox" id="l6"><label for="l6"><span>Cuáles palabras son fieles, cuáles adaptaciones y por qué.</span><span class="check">Control: explica <em>Histuca</em>, <em>Zuhuscansuca</em> y <em>Bquys bchibysuca</em>.</span></label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3 · Teoría de lenguajes formales</legend>
+      <div class="item"><input type="checkbox" id="t1"><label for="t1"><span>Alfabeto, cadena, lenguaje, gramática (N, Σ, P, S).</span><span class="check">Control: escribe en BNF la regla del <code>Fahacuca</code>.</span></label></div>
+      <div class="item"><input type="checkbox" id="t2"><label for="t2"><span>Jerarquía de Chomsky, tipos 0 a 3, y qué autómata reconoce cada uno.</span><span class="check">Control: ¿por qué una regex no puede validar paréntesis balanceados?</span></label></div>
+      <div class="item"><input type="checkbox" id="t3"><label for="t3"><span>Token, lexema, patrón.</span><span class="check">Control: en <code>Histuca x = 42;</code>, ¿cuántos tokens hay y cuáles?</span></label></div>
+      <div class="item"><input type="checkbox" id="t4"><label for="t4"><span>Análisis ascendente LALR(1) frente a descendente recursivo y PEG.</span><span class="check">Control: ¿qué usa Bison? ¿Qué usa Python desde 3.9?</span></label></div>
+      <div class="item"><input type="checkbox" id="t5"><label for="t5"><span>Conflictos desplazamiento/reducción, precedencia, asociatividad, else colgante.</span><span class="check">Control: ¿qué pasa si quitas los <code>%left</code>?</span></label></div>
+      <div class="item"><input type="checkbox" id="t6"><label for="t6"><span>Árbol sintáctico (AST) frente a árbol de derivación.</span><span class="check">Control: dibuja el AST de <code>2 + 3 * 4</code>.</span></label></div>
+      <div class="item"><input type="checkbox" id="t7"><label for="t7"><span>Fases de un compilador completo; compilador, intérprete y transpilador.</span><span class="check">Control: ¿qué fases cubre ChibchaScript y cuáles faltan?</span></label></div>
+      <div class="item"><input type="checkbox" id="t8"><label for="t8"><span>Ejemplos reales: PHP, PostgreSQL, Bash, GCC, Python, Ruby, JSON.</span><span class="check">Control: cita tres lenguajes y cómo analizan su código.</span></label></div>
+      <div class="item"><input type="checkbox" id="t9"><label for="t9"><span>La conexión con la IA: tokenización y gramáticas para salidas estructuradas.</span><span class="check">Control: ¿en qué se parece el token de un LLM al de Flex, y en qué no?</span></label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · Tu propio código</legend>
+      <div class="item"><input type="checkbox" id="c1"><label for="c1"><span>Recorrido de <code>chibcha.l</code>: las 12 secciones y la regla de la coincidencia más larga.</span><span class="check">Control: ¿por qué <code>Muyian bgasqua</code> funciona con un espacio o con un tabulador?</span></label></div>
+      <div class="item"><input type="checkbox" id="c2"><label for="c2"><span>Recorrido de <code>chibcha.y</code>: tokens, <code>%union</code>, precedencias y reglas.</span><span class="check">Control: ¿para qué sirve <code>%union</code>?</span></label></div>
+      <div class="item"><input type="checkbox" id="c3"><label for="c3"><span><code>symtab.c</code>: pila de ámbitos, shadowing, sobrecarga por firma.</span><span class="check">Control: explica <code>Histuca_Azunga</code> como firma.</span></label></div>
+      <div class="item"><input type="checkbox" id="c4"><label for="c4"><span>Cómo funcionan <code>error</code> y <code>yyerrok</code>.</span><span class="check">Control: ¿por qué la versión anterior decía “válido” con 14 errores, y qué hace ahora <code>nota_recuperacion</code>?</span></label></div>
+      <div class="item"><input type="checkbox" id="c5"><label for="c5"><span>El Makefile: qué genera Bison (<code>.tab.c</code>, <code>.tab.h</code>) y Flex (<code>lex.yy.c</code>).</span><span class="check">Control: ¿por qué el léxico necesita <code>chibcha.tab.h</code>?</span></label></div>
+      <div class="item"><input type="checkbox" id="c6"><label for="c6"><span>Los arreglos 1 a 5 de la sección del repositorio, hechos.</span><span class="check">Control: <code>make clean &amp;&amp; make</code> y las 6 pruebas dan la salida esperada.</span></label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5 · Ensayo</legend>
+      <div class="item"><input type="checkbox" id="e1"><label for="e1"><span>Ensayo completo cronometrado, en voz alta, de pie.</span><span class="check">Control: te sobra al menos 1 minuto.</span></label></div>
+      <div class="item"><input type="checkbox" id="e2"><label for="e2"><span>Demo ensayada en el portátil de la charla, sin internet.</span><span class="check">Control: tienes capturas o un video de respaldo por si falla la demo.</span></label></div>
+      <div class="item"><input type="checkbox" id="e3"><label for="e3"><span>Terminal con letra grande (24 pt o más) y tema claro para proyector.</span><span class="check">Control: se lee desde la última fila.</span></label></div>
+      <div class="item"><input type="checkbox" id="e4"><label for="e4"><span>Arranque y cierre memorizados palabra por palabra.</span><span class="check">Control: los dices sin diapositivas.</span></label></div>
+      <div class="item"><input type="checkbox" id="e5"><label for="e5"><span>Ensayo ante una persona que no programa.</span><span class="check">Control: entiende qué es un token.</span></label></div>
+      <div class="item"><input type="checkbox" id="e6"><label for="e6"><span>Las 8 preguntas difíciles respondidas en voz alta.</span><span class="check">Control: ninguna respuesta pasa de 45 segundos.</span></label></div>
+    </fieldset>
+  </div>
+</section>
+
+<!-- ============ PREGUNTAS ============ -->
+<section id="preguntas">
+  <h2>Preguntas difíciles del público</h2>
+  <div class="qa">
+    <div class="card"><h3>“¿Pero eso corre? ¿Imprime algo?”</h3><p>“Hoy ChibchaScript es el front-end de un compilador: lee, entiende la estructura y valida tipos y ámbitos. La siguiente fase es construir el árbol sintáctico e interpretarlo, y el repositorio está abierto para quien quiera ayudar.” (O muéstralo, si haces el arreglo 7.)</p></div>
+    <div class="card"><h3>“¿Por qué Flex y Bison y no ANTLR o un parser a mano?”</h3><p>Porque llevan directo a la teoría: Flex es expresiones regulares y Bison es una gramática BNF. Además siguen en producción: PHP, PostgreSQL y Bash los usan. GCC los usó hasta 2006 y luego pasó a un parser escrito a mano para dar mejores mensajes de error.</p></div>
+    <div class="card"><h3>“¿No es apropiación cultural?”</h3><p>“Es un homenaje con fuentes citadas, de código abierto, que no reemplaza la lengua sino que invita a conocerla. Cada palabra tiene su página en el diccionario.” Mejor aún si antes de la charla le escribes al grupo Muysccubun o a un cabildo y puedes decir que lo conocen.</p></div>
+    <div class="card"><h3>“¿Así se pronuncia?”</h3><p>“Es una aproximación. No hay hablantes nativos; la pronunciación se reconstruye a partir de cómo los españoles la escribieron. Por ejemplo, la <em>y</em> representa una vocal que no existe en español.”</p></div>
+    <div class="card"><h3>“¿Por qué las palabras clave son tan largas?”</h3><p>Porque el muisca es aglutinante: el verbo lleva pegados la persona, el tiempo y el modo. <em>Zebquysqua</em> es “yo hago” en una sola palabra.</p></div>
+    <div class="card"><h3>“Si no había palabra para ‘si’, ¿cómo hiciste el if?”</h3><p>Cuenta la historia de <em>Fahacuca</em> y <em>-nan</em>. Si quieres ir más lejos: “Una versión 2 podría tener un if como sufijo, como el de Ruby.”</p></div>
+    <div class="card"><h3>“¿Qué tipo de parser genera Bison?”</h3><p>LALR(1) por defecto: ascendente, lee de izquierda a derecha, hace derivación por la derecha y mira un token adelante. También puede generar GLR.</p></div>
+    <div class="card"><h3>“Con IA esto se hace en cinco minutos, ¿no?”</h3><p>“La IA puede escribir el código, pero para saber si está bien, o para pedirle a un modelo que solo produzca JSON válido, hay que entender gramáticas. Los LLM también trabajan con tokens.”</p></div>
+  </div>
+</section>
+
+<footer id="fuentes">
+  <h2 style="font-size:20px;margin-bottom:8px">Fuentes</h2>
+  <ul>
+    <li>González de Pérez, M. S. (ed.). <em>Diccionario y gramática chibcha</em>. Manuscrito anónimo 158 de la Biblioteca Nacional. Instituto Caro y Cuervo, edición digital 2019. (Tu PDF; páginas citadas = impresas.)</li>
+    <li>Repositorio <a href="https://github.com/davidrm-dev/chibchascript">davidrm-dev/chibchascript</a>, compilado y probado el 11 de noviembre de 2026.</li>
+    <li>Video: <a href="https://www.youtube.com/watch?v=57S2t6RlllI">Taller de aproximación a la pronunciación de la lengua chibcha</a>.</li>
+    <li><a href="https://urosario.edu.co/blog-archivo-historico/libros/momentos-de-una-lengua-extinta">Momentos de una lengua extinta</a>, Archivo Histórico, Universidad del Rosario.</li>
+    <li><a href="https://urosario.edu.co/sites/default/files/static/Blog-Archivo-Historico/Libros/Junio-2018/Las-gramaticas-chibchas-de-Lugo-y-Uricoechea-dos/index.html">Las gramáticas chibchas de Lugo y Uricoechea</a>, Universidad del Rosario.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Muisca_language">Muisca language</a>, <a href="https://en.wikipedia.org/wiki/Tunja">Tunja</a>, <a href="https://en.wikipedia.org/wiki/Muisca_religion">Muisca religion</a> y <a href="https://en.wikipedia.org/wiki/Sun_Temple_(Sogamoso)">Sun Temple (Sogamoso)</a>, Wikipedia (confianza media).</li>
+    <li><a href="https://moodleilud.udistrital.edu.co/files/pdf/Resumen_recursos_conversatorio_MUISCA.pdf">Resumen de recursos, conversatorio muisca</a>, Universidad Distrital.</li>
+    <li><a href="https://revistas.unal.edu.co/index.php/formayfuncion/article/view/53539">Revista Forma y Función</a>, Universidad Nacional (sobre el grupo Muysccubun y la plataforma Cubun).</li>
+  </ul>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  var KEY = "chibchascript-estudio-v1";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#study input[type=checkbox]"));
+  var fill = document.getElementById("barfill");
+  var count = document.getElementById("count");
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  boxes.forEach(function (b) { if (saved[b.id]) b.checked = true; });
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    count.textContent = done + " / " + boxes.length;
+    fill.style.width = (boxes.length ? (done / boxes.length) * 100 : 0) + "%";
+  }
+  function save() {
+    var s = {};
+    boxes.forEach(function (b) { if (b.checked) s[b.id] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", function () { save(); update(); }); });
+  document.getElementById("reset").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    save(); update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>
