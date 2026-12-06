@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground ChibchaScript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@80..110,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Un IDE de una pantalla: ejemplos a la izquierda, editor al centro, lo que hace el compilador a la derecha.
+   Color de páramo y oro de tunjo; las superficies se separan por tono, no por líneas. */
+:root {
+  --ground: #e9ece5;
+  --surface: #f6f7f3;
+  --surface-2: #dfe3da;
+  --surface-3: #d3d9cd;
+  --ink: #141b17;
+  --muted: #56615a;
+  --accent: #c8952a;
+  --accent-ink: #141b17;
+  --paramo: #23493d;
+  --paramo-ink: #f1f4ef;
+  --ok: #2b6a39;
+  --warn: #8f5b06;
+  --bad: #a3302a;
+  --bad-soft: #f3dcd8;
+  --warn-soft: #f4e6c8;
+  --sel: #c8952a40;
+  --c-tipo: #8a5a06;
+  --c-ctrl: #23493d;
+  --c-val: #9b3b1e;
+  --c-red: #1c6a83;
+  --c-fun: #23493d;
+  --c-str: #3d7a35;
+  --c-num: #1c6a83;
+  --c-com: #78827b;
+  --c-call: #0f566a;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --lh: 23px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0e1311; --surface: #151c18; --surface-2: #1c2520; --surface-3: #25302a;
+    --ink: #e7ebe5; --muted: #98a49c; --accent: #e2b04a; --accent-ink: #141b17;
+    --paramo: #2d5a4c; --paramo-ink: #eef3ee;
+    --ok: #8ccf98; --warn: #efbf5f; --bad: #f19488; --bad-soft: #3b1e1b; --warn-soft: #3a2d12; --sel: #e2b04a40;
+    --c-tipo: #e8b95c; --c-ctrl: #8fd2b6; --c-val: #f39a78; --c-red: #82c6dc; --c-fun: #8fd2b6;
+    --c-str: #a9d891; --c-num: #82c6dc; --c-com: #6c7871; --c-call: #b9dcea;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0e1311; --surface: #151c18; --surface-2: #1c2520; --surface-3: #25302a;
+  --ink: #e7ebe5; --muted: #98a49c; --accent: #e2b04a; --accent-ink: #141b17;
+  --paramo: #2d5a4c; --paramo-ink: #eef3ee;
+  --ok: #8ccf98; --warn: #efbf5f; --bad: #f19488; --bad-soft: #3b1e1b; --warn-soft: #3a2d12; --sel: #e2b04a40;
+  --c-tipo: #e8b95c; --c-ctrl: #8fd2b6; --c-val: #f39a78; --c-red: #82c6dc; --c-fun: #8fd2b6;
+  --c-str: #a9d891; --c-num: #82c6dc; --c-com: #6c7871; --c-call: #b9dcea;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); height: 100%; }
+
+/* Barra superior */
+.top { display: flex; align-items: center; gap: 20px; padding: 14px 20px; background: var(--paramo); color: var(--paramo-ink); flex-wrap: wrap; }
+.mark { font-weight: 800; font-size: 24px; letter-spacing: -0.02em; font-stretch: 90%; }
+.tagline { font-size: 14px; opacity: .85; flex: 1; min-width: 200px; }
+.run { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 0; padding: 10px 20px; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; gap: 10px; align-items: center; transition: transform .12s, filter .12s; }
+.run:hover { filter: brightness(1.07); }
+.run:active { transform: translateY(1px); }
+.run kbd { font-family: var(--font-ui); font-weight: 500; font-size: 12px; opacity: .7; }
+.theme { background: transparent; border: 0; color: var(--paramo-ink); cursor: pointer; padding: 8px; font-size: 14px; opacity: .85; }
+
+/* Recorrido del compilador */
+.pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface-2); }
+.stage { padding: 10px 20px 12px; display: grid; gap: 2px; position: relative; }
+.stage + .stage { background: var(--surface-2); }
+.stage:nth-child(even) { background: var(--surface-3); }
+.stage .name { font-size: 13px; color: var(--muted); font-weight: 600; }
+.stage .val { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stage .sub { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stage::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--muted); opacity: .35; }
+.stage[data-state="ok"]::before { background: var(--ok); opacity: 1; }
+.stage[data-state="warn"]::before { background: var(--warn); opacity: 1; }
+.stage[data-state="bad"]::before { background: var(--bad); opacity: 1; }
+.stage[data-state="ok"] .val { color: var(--ink); }
+.stage[data-state="bad"] .val { color: var(--bad); }
+
+/* Cuerpo */
+.main { display: grid; grid-template-columns: 236px minmax(0, 1fr) minmax(400px, 38%); min-height: 0; }
+.side { background: var(--surface-2); overflow-y: auto; padding: 14px 0; }
+.side h2 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 18px 8px; }
+.ex { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 9px 18px; cursor: pointer; transition: background .12s; }
+.ex:hover { background: var(--surface-3); }
+.ex[aria-current="true"] { background: var(--surface); box-shadow: inset 4px 0 0 var(--accent); }
+.ex b { display: block; font-size: 15px; font-weight: 650; }
+.ex span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.side .nota { font-size: 12.5px; color: var(--muted); margin: 18px 18px 0; line-height: 1.45; }
+.side .nota a { color: inherit; }
+
+.center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: var(--surface); }
+.filebar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); }
+.filebar .fname { font-family: var(--font-code); font-size: 13px; color: var(--muted); }
+.filebar .spacer { flex: 1; }
+.link { background: none; border: 0; padding: 4px 6px; color: var(--muted); cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+
+.editor { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); min-height: 0; overflow: hidden; font-family: var(--font-code); font-size: 14px; line-height: var(--lh); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.gutter { background: var(--surface); color: var(--c-com); text-align: right; padding: 12px 10px 40px 0; overflow: hidden; user-select: none; font-variant-numeric: tabular-nums; }
+.gutter div { height: var(--lh); }
+.gutter .err { color: var(--bad); font-weight: 700; }
+.gutter .warn { color: var(--warn); font-weight: 700; }
+.code { position: relative; min-height: 0; overflow: hidden; }
+.code pre, .code textarea { margin: 0; padding: 12px 16px 40px 12px; font: inherit; line-height: var(--lh); tab-size: 4; white-space: pre; border: 0; }
+.code pre { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--ink); }
+.code pre .ln { display: block; height: var(--lh); }
+.code pre .ln.err { background: var(--bad-soft); }
+.code pre .ln.warn { background: var(--warn-soft); }
+.code textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; background: transparent; color: transparent; caret-color: var(--ink); outline: none; overflow: auto; }
+.code textarea::selection { background: var(--sel); color: transparent; }
+.t-tipo { color: var(--c-tipo); font-weight: 600; }
+.t-ctrl { color: var(--c-ctrl); font-weight: 600; }
+.t-val { color: var(--c-val); font-weight: 600; }
+.t-red { color: var(--c-red); font-weight: 600; }
+.t-fun { color: var(--c-fun); font-weight: 600; }
+.t-io { color: var(--c-tipo); font-weight: 600; }
+.t-str { color: var(--c-str); }
+.t-num { color: var(--c-num); }
+.t-com { color: var(--c-com); font-style: italic; }
+.t-call { color: var(--c-call); }
+
+.word { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; padding: 12px 16px 14px; background: var(--surface-2); min-height: 74px; align-items: baseline; }
+.word .w { font-size: 22px; font-weight: 750; letter-spacing: -0.01em; color: var(--c-tipo); grid-row: span 2; }
+.word .d { font-size: 15px; }
+.word .m { font-size: 13px; color: var(--muted); }
+.word.vacio .d { color: var(--muted); }
+
+/* Panel derecho */
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; background: var(--ground); }
+.tabs { display: flex; gap: 2px; padding: 8px 10px 0; overflow-x: auto; background: var(--surface-2); }
+.tab { background: transparent; border: 0; padding: 9px 10px 10px; cursor: pointer; font-size: 14px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ground); color: var(--ink); }
+.tab .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; font-size: 12px; background: var(--bad); color: #fff; font-variant-numeric: tabular-nums; }
+.tab .badge.w { background: var(--warn); }
+.view { overflow: auto; padding: 16px 18px 28px; min-height: 0; }
+.view[hidden] { display: none; }
+
+.console { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; font-family: var(--font-code); font-size: 14px; line-height: 1.55; white-space: pre; }
+.console .out { display: block; }
+.console .rterr { display: block; color: var(--bad); white-space: pre-wrap; margin-top: 6px; font-weight: 600; }
+.console .info { display: block; color: var(--muted); font-family: var(--font-ui); white-space: normal; margin-top: 14px; font-size: 13px; }
+.console .idle { font-family: var(--font-ui); white-space: normal; color: var(--muted); font-size: 15px; max-width: 42ch; }
+
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 6px 8px; position: sticky; top: -16px; background: var(--ground); }
+td { padding: 4px 8px; border-top: 1px solid var(--surface-3); vertical-align: top; }
+td.code { font-family: var(--font-code); white-space: pre; }
+td.n { font-variant-numeric: tabular-nums; color: var(--muted); width: 3.5em; }
+tr.go { cursor: pointer; }
+tr.go:hover td { background: var(--surface-2); }
+
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul { padding-left: 16px; margin-left: 6px; border-left: 2px solid var(--surface-3); }
+.tree li { margin: 1px 0; }
+.tree .nd { background: none; border: 0; padding: 2px 6px; cursor: pointer; text-align: left; font-size: 13.5px; }
+.tree .nd:hover { background: var(--surface-2); }
+.tree .k { font-weight: 700; }
+.tree .x { font-family: var(--font-code); font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+
+.scope { margin: 0 0 10px; }
+.scope .sh { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; background: var(--surface-2); cursor: pointer; }
+.scope .sh b { font-size: 14px; }
+.scope .sh span { font-size: 12.5px; color: var(--muted); }
+.scope .syms { padding: 4px 10px 2px; }
+.scope .sym { display: flex; gap: 10px; font-size: 13.5px; padding: 2px 0; }
+.scope .sym code { font-family: var(--font-code); font-weight: 600; }
+.scope .sym .ty { color: var(--c-tipo); font-weight: 600; }
+.scope .sym .ln { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.scope .kids { padding-left: 16px; border-left: 2px solid var(--surface-3); margin-left: 8px; margin-top: 4px; }
+.scope .vacio { color: var(--muted); font-size: 13px; padding: 2px 0; }
+
+.diag { display: grid; gap: 8px; }
+.dg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 10px 12px; background: var(--surface); cursor: pointer; border-left: 5px solid var(--bad); text-align: left; border-top: 0; border-right: 0; border-bottom: 0; width: 100%; }
+.dg.advertencia { border-left-color: var(--warn); }
+.dg .ph { font-size: 12px; font-weight: 700; color: var(--bad); }
+.dg.advertencia .ph { color: var(--warn); }
+.dg .msg { font-size: 14px; grid-column: 2; grid-row: 1 / span 2; }
+.dg .nt { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+.dg .ln { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.okmsg { color: var(--ok); font-weight: 600; font-size: 15px; }
+
+.gram { font-family: var(--font-code); font-size: 13px; line-height: 1.6; white-space: pre; }
+.gram .nt { color: var(--c-ctrl); font-weight: 600; }
+.gram .tm { color: var(--c-tipo); }
+.vocab td.w { font-weight: 700; color: var(--c-tipo); white-space: nowrap; }
+.vocab .tag { font-size: 12px; font-weight: 600; color: var(--muted); }
+.vocab .tag.fiel { color: var(--ok); }
+.view p.hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; max-width: 60ch; }
+
+@media (max-width: 1100px) {
+  .main { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(420px, 60vh) minmax(380px, auto); }
+  .panel { grid-column: 1 / -1; }
+  .app { height: auto; }
+}
+@media (max-width: 720px) {
+  .top { padding: 12px 16px; gap: 10px; }
+  .tagline { display: none; }
+  .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage { padding: 8px 16px 10px; }
+  .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(380px, 62vh) minmax(380px, auto); }
+  .side { overflow-x: auto; padding: 10px 16px; }
+  #examples { display: flex; gap: 6px; width: max-content; }
+  .side h2, .side .nota { display: none; }
+  .ex { flex: 0 0 auto; width: auto; padding: 8px 12px; background: var(--surface-3); }
+  .ex span { display: none; }
+  .ex[aria-current="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
+  .editor { grid-template-columns: 38px minmax(0, 1fr); font-size: 13px; }
+  .word .w { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" data-ui>
+  <header class="top">
+    <div class="mark">ChibchaScript</div>
+    <div class="tagline">Un lenguaje de programación con palabras del muysccubun, la lengua de los muiscas.</div>
+    <button class="theme" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+    <button class="run" id="run" type="button">Ejecutar <kbd id="kbd">Ctrl ↵</kbd></button>
+  </header>
+
+  <section class="pipe" aria-label="Recorrido del compilador">
+    <div class="stage" id="st-lex"><span class="name">1. Léxico</span><span class="val">—</span><span class="sub">texto → tokens</span></div>
+    <div class="stage" id="st-syn"><span class="name">2. Sintáctico</span><span class="val">—</span><span class="sub">tokens → árbol</span></div>
+    <div class="stage" id="st-sem"><span class="name">3. Semántico</span><span class="val">—</span><span class="sub">ámbitos y símbolos</span></div>
+    <div class="stage" id="st-run"><span class="name">4. Ejecución</span><span class="val">—</span><span class="sub">pulsa Ejecutar</span></div>
+  </section>
+
+  <div class="main">
+    <nav class="side" aria-label="Ejemplos">
+      <h2>Ejemplos</h2>
+      <div id="examples"></div>
+      <p class="nota">Las palabras clave salen del <em>Diccionario y gramática chibcha</em> (Ms. 158, Instituto Caro y Cuervo). El analizador de referencia está escrito en C con Flex y Bison; esta versión en el navegador sigue la misma gramática y además ejecuta los programas.</p>
+    </nav>
+
+    <section class="center" aria-label="Editor">
+      <div class="filebar">
+        <span class="fname" id="fname">hunza.ch</span>
+        <span class="spacer"></span>
+        <button class="link" id="reset" type="button">Restaurar ejemplo</button>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="code">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código ChibchaScript"></textarea>
+        </div>
+      </div>
+      <div class="word vacio" id="word" aria-live="polite">
+        <span class="w">—</span>
+        <span class="d">Pon el cursor sobre una palabra muisca para ver qué significa.</span>
+        <span class="m">Fuente: Diccionario y gramática chibcha</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Resultado">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-v="consola" aria-selected="true">Consola</button>
+        <button class="tab" role="tab" data-v="diag">Diagnóstico<span class="badge" id="badge" hidden></span></button>
+        <button class="tab" role="tab" data-v="tokens">Tokens</button>
+        <button class="tab" role="tab" data-v="arbol">Árbol</button>
+        <button class="tab" role="tab" data-v="ambitos">Ámbitos</button>
+        <button class="tab" role="tab" data-v="gramatica">Gramática</button>
+        <button class="tab" role="tab" data-v="vocab">Palabras</button>
+      </div>
+      <div class="view console" id="v-consola"><span class="idle">Pulsa <b>Ejecutar</b> para correr el programa. Mientras escribes, el compilador vuelve a analizarlo y las demás pestañas se actualizan.</span></div>
+      <div class="view" id="v-diag" hidden></div>
+      <div class="view" id="v-tokens" hidden></div>
+      <div class="view" id="v-arbol" hidden></div>
+      <div class="view" id="v-ambitos" hidden></div>
+      <div class="view" id="v-gramatica" hidden></div>
+      <div class="view" id="v-vocab" hidden></div>
+    </section>
+  </div>
+</div>
+
+<script src="chibcha-engine.js"></script>
+<script src="ejemplos.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CS = window.ChibchaScript, EJ = window.CHIBCHA_EJEMPLOS;
+  var $ = function (id) { return document.getElementById(id); };
+  var src = $("src"), hl = $("hl"), gutter = $("gutter");
+  var actual = EJ[0], ultimo = null, marcas = {};
+  var LH = 23;
+
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $("kbd").textContent = "⌘ ↵";
+
+  /* ---------- Tema ---------- */
+  var tema = leer("cs-tema");
+  if (tema) document.documentElement.setAttribute("data-theme", tema);
+  $("theme").addEventListener("click", function () {
+    var oscuro = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    var nuevo = oscuro ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nuevo); guardar("cs-tema", nuevo);
+  });
+
+  /* ---------- Resaltado de sintaxis ---------- */
+  var CLASE = {
+    Histuca: "t-tipo", Azunga: "t-tipo", Ocasa: "t-tipo", Cubun: "t-tipo", Suna: "t-tipo", Achunoca: "t-tipo",
+    Fahacuca: "t-ctrl", Zac: "t-ctrl", Izone: "t-ctrl", Amuyiaca: "t-ctrl", Aquyne: "t-ctrl",
+    Ocanxinga: "t-val", Yenza: "t-val",
+    Hatan: "t-red", Cuhuma: "t-red", Inguezunga: "t-red",
+    Bquysqua: "t-fun", Zuhuscansuca: "t-fun"
+  };
+  var COMP = { "Fiec": "t-red", "Ys": "t-ctrl", "Bquys": "t-ctrl", "Cam": "t-ctrl", "Ocasac": "t-io", "Muyian": "t-io" };
+  var RE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?)|((?:Fiec[ \t]+agasqua|Ys[ \t]+btasqua|Bquys[ \t]+bchibysuca|Cam[ \t]+bquysqua|Ocasac[ \t]+zegusqua|Muyian[ \t]+bgasqua)(?![A-Za-z0-9_]))|([A-Za-z_][A-Za-z0-9_]*)|(\d+(?:\.\d+)?)/g;
+
+  function resaltar(texto) {
+    var lineas = [""], ult = 0, m;
+    function poner(t, cls) {
+      var partes = t.split("\n");
+      partes.forEach(function (p, i) {
+        if (i > 0) lineas.push("");
+        if (p) lineas[lineas.length - 1] += cls ? '<span class="' + cls + '">' + esc(p) + "</span>" : esc(p);
+      });
+    }
+    RE.lastIndex = 0;
+    while ((m = RE.exec(texto))) {
+      if (m.index > ult) poner(texto.slice(ult, m.index));
+      var cls = null;
+      if (m[1]) cls = "t-com";
+      else if (m[2]) cls = "t-str";
+      else if (m[3]) cls = COMP[m[3].split(/[ \t]/)[0]];
+      else if (m[4]) {
+        cls = CLASE[m[4]] || null;
+        if (!cls && /^\s*\(/.test(texto.slice(m.index + m[4].length, m.index + m[4].length + 4))) cls = "t-call";
+      }
+      else if (m[5]) cls = "t-num";
+      poner(m[0], cls);
+      ult = RE.lastIndex;
+    }
+    if (ult < texto.length) poner(texto.slice(ult));
+    return lineas;
+  }
+
+  function pintar() {
+    var lineas = resaltar(src.value);
+    var html = "", g = "";
+    for (var i = 0; i < lineas.length; i++) {
+      var mk = marcas[i + 1];
+      html += '<span class="ln' + (mk ? " " + mk : "") + '">' + (lineas[i] || " ") + "</span>";
+      g += '<div class="' + (mk || "") + '">' + (i + 1) + "</div>";
+    }
+    hl.innerHTML = html; gutter.innerHTML = g;
+    sincronizarScroll();
+  }
+  function sincronizarScroll() {
+    hl.scrollTop = src.scrollTop; hl.scrollLeft = src.scrollLeft;
+    gutter.scrollTop = src.scrollTop;
+  }
+  src.addEventListener("scroll", sincronizarScroll);
+
+  /* ---------- Compilar mientras se escribe ---------- */
+  var timer = null;
+  function programar() { clearTimeout(timer); timer = setTimeout(compilar, 220); }
+  src.addEventListener("input", function () { guardar("cs-codigo-" + actual.id, src.value); pintar(); programar(); palabraBajoCursor(); });
+
+  function estado(id, st, val, sub) {
+    var el = $(id); el.setAttribute("data-state", st);
+    el.querySelector(".val").textContent = val;
+    if (sub !== undefined) el.querySelector(".sub").textContent = sub;
+  }
+  function plural(n, s, p) { return n.toLocaleString("es-CO") + " " + (n === 1 ? s : p); }
+
+  function compilar() {
+    var c = CS.compile(src.value);
+    ultimo = c;
+    var lex = c.diags.filter(function (d) { return d.fase === "LÉXICO"; }).length;
+    var syn = c.diags.filter(function (d) { return d.fase === "SINTÁCTICO"; }).length;
+    var semE = c.diags.filter(function (d) { return d.fase === "SEMÁNTICO" && d.nivel === "error"; }).length;
+    var semW = c.diags.filter(function (d) { return d.fase === "SEMÁNTICO" && d.nivel !== "error"; }).length;
+    estado("st-lex", lex ? "bad" : "ok", plural(c.tokens.length - 1, "token", "tokens"), lex ? plural(lex, "error", "errores") : "texto → tokens");
+    estado("st-syn", syn ? "bad" : "ok", plural(c.nodos, "nodo", "nodos"), syn ? plural(syn, "error", "errores") : "tokens → árbol");
+    estado("st-sem", semE ? "bad" : semW ? "warn" : "ok", plural(c.sem.simbolos, "símbolo", "símbolos"),
+      semE ? plural(semE, "error", "errores") : semW ? plural(semW, "advertencia", "advertencias") : "ámbitos y símbolos");
+    if (c.errores) estado("st-run", "bad", "Bloqueada", "corrige los errores primero");
+    else if ($("st-run").getAttribute("data-state") === "bad" && $("st-run").querySelector(".val").textContent === "Bloqueada")
+      estado("st-run", "", "Lista", "pulsa Ejecutar");
+
+    marcas = {};
+    c.diags.forEach(function (d) { if (d.line) marcas[d.line] = d.nivel === "error" ? "err" : (marcas[d.line] || "warn"); });
+    pintar();
+
+    var badge = $("badge");
+    if (c.diags.length) {
+      badge.hidden = false; badge.textContent = c.diags.length;
+      badge.className = "badge" + (c.errores ? "" : " w");
+    } else badge.hidden = true;
+
+    vistaDiag(c); vistaTokens(c); vistaArbol(c); vistaAmbitos(c);
+    return c;
+  }
+
+  /* ---------- Ejecutar ---------- */
+  function ejecutar() {
+    var c = compilar();
+    var out = $("v-consola");
+    if (c.errores) {
+      out.innerHTML = '<span class="rterr">No se ejecutó: el compilador encontró ' + plural(c.errores, "error", "errores") +
+        '.</span><span class="info">Revisa la pestaña Diagnóstico; cada error lleva a su línea.</span>';
+      mostrar("diag");
+      return;
+    }
+    estado("st-run", "", "Ejecutando…", "");
+    mostrar("consola");
+    out.innerHTML = '<span class="info">Ejecutando…</span>';
+    setTimeout(function () {
+      var r = CS.run(c.ast, { limitePasos: 1000000 });
+      var html = r.salida.map(function (l) { return '<span class="out">' + (esc(l) || " ") + "</span>"; }).join("");
+      if (r.error) {
+        html += '<span class="rterr">Error en ejecución' + (r.error.line ? " (línea " + r.error.line + ")" : "") + ": " + esc(r.error.msg) + "</span>";
+        if (r.error.line) { marcas[r.error.line] = "err"; pintar(); }
+      }
+      if (!r.salida.length && !r.error) html += '<span class="info">El programa terminó sin imprimir nada. Usa Muyian bgasqua(…) para mostrar un valor.</span>';
+      html += '<span class="info">' + plural(r.salida.length, "línea", "líneas") + " · " + plural(r.pasos, "paso", "pasos") + " · " + r.ms + " ms</span>";
+      out.innerHTML = html;
+      estado("st-run", r.error ? "bad" : "ok", r.error ? "Error" : r.ms + " ms", plural(r.pasos, "paso", "pasos"));
+    }, 20);
+  }
+  $("run").addEventListener("click", ejecutar);
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); ejecutar(); }
+  });
+  src.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault();
+      var s = src.selectionStart, f = src.selectionEnd;
+      src.value = src.value.slice(0, s) + "    " + src.value.slice(f);
+      src.selectionStart = src.selectionEnd = s + 4;
+      src.dispatchEvent(new Event("input"));
+    }
+  });
+
+  /* ---------- Pestañas ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function mostrar(v) {
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.v === v ? "true" : "false"); });
+    ["consola", "diag", "tokens", "arbol", "ambitos", "gramatica", "vocab"].forEach(function (k) { $("v-" + k).hidden = k !== v; });
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { mostrar(t.dataset.v); }); });
+
+  function irALinea(n) {
+    if (!n) return;
+    var lineas = src.value.split("\n"), pos = 0;
+    for (var i = 0; i < n - 1 && i < lineas.length; i++) pos += lineas[i].length + 1;
+    src.focus();
+    src.setSelectionRange(pos, pos + (lineas[n - 1] || "").length);
+    src.scrollTop = Math.max(0, (n - 4) * LH);
+    sincronizarScroll(); palabraBajoCursor();
+  }
+
+  function vistaDiag(c) {
+    var el = $("v-diag");
+    if (!c.diags.length) { el.innerHTML = '<p class="okmsg">Sin errores ni advertencias.</p><p class="hint">Prueba borrar un punto y coma o escribir un caracter como # para ver cómo responde cada fase.</p>'; return; }
+    el.innerHTML = '<div class="diag">' + c.diags.map(function (d) {
+      return '<button class="dg ' + d.nivel + '" data-line="' + (d.line || "") + '"><span class="ph">' + d.fase + '</span><span class="msg">' + esc(d.msg) +
+        (d.nota ? '<span class="nt">' + esc(d.nota) + "</span>" : "") + '</span><span class="ln">línea ' + (d.line || "?") + "</span></button>";
+    }).join("") + "</div>";
+  }
+  $("v-diag").addEventListener("click", function (e) { var b = e.target.closest("[data-line]"); if (b) irALinea(+b.dataset.line); });
+
+  function vistaTokens(c) {
+    var ts = c.tokens.filter(function (t) { return t.k !== "EOF"; });
+    var max = 800;
+    $("v-tokens").innerHTML = '<p class="hint">El analizador léxico convierte el texto en tokens. Las palabras compuestas como <b>Muyian bgasqua</b> salen como un solo token.</p>' +
+      "<table><thead><tr><th>Línea</th><th>Token</th><th>Lexema</th></tr></thead><tbody>" +
+      ts.slice(0, max).map(function (t) {
+        return '<tr class="go" data-line="' + t.line + '"><td class="n">' + t.line + "</td><td>" + esc(nombreToken(t)) + '</td><td class="code">' + esc(t.v) + "</td></tr>";
+      }).join("") + "</tbody></table>" + (ts.length > max ? '<p class="hint">… y ' + (ts.length - max) + " tokens más.</p>" : "");
+  }
+  $("v-tokens").addEventListener("click", function (e) { var r = e.target.closest("[data-line]"); if (r) irALinea(+r.dataset.line); });
+  var NOMBRES = { TIPO: "TIPO", VERDADERO: "VAL_TRUE", FALSO: "VAL_FALSE", REDUCCION: "REDUCCION", IF: "IF", ELSE: "ELSE", WHILE: "WHILE", FOR: "FOR",
+    SWITCH: "SWITCH", CASE: "CASE", FUNCION: "DEF_FUNC", RETURN: "RETURN", TRY: "TRY", CATCH: "CATCH", ASSERT: "ASSERT", PRINT: "PRINT",
+    ID: "IDENTIFICADOR", INT: "NUM_ENTERO", FLOAT: "NUM_FLOTANTE", STR: "LITERAL_CADENA", ERR: "ERROR_LEXICO" };
+  function nombreToken(t) {
+    if (t.k === "TIPO") return "TIPO_" + ({ Histuca: "INT", Azunga: "FLOAT", Ocasa: "BOOL", Cubun: "STRING", Suna: "VECTOR", Achunoca: "MATRIZ" })[t.v];
+    if (t.k === "REDUCCION") return ({ Hatan: "OP_SUM", "Fiec agasqua": "OP_PROD", Cuhuma: "OP_MAX", Inguezunga: "OP_MIN" })[t.v];
+    return NOMBRES[t.k] || "'" + t.k + "'";
+  }
+
+  /* Árbol sintáctico */
+  function etiqueta(n) {
+    switch (n.tipo) {
+      case "Programa": return ["Programa", n.body.length + " sentencias"];
+      case "Declaracion": return [n.vtipo, n.nombre];
+      case "Asignacion": return ["=", "asignación"];
+      case "Si": return ["Fahacuca", "if"];
+      case "Mientras": return ["Izone", "while"];
+      case "Para": return ["Amuyiaca", "for"];
+      case "Escoger": return ["Ys btasqua", "switch"];
+      case "Intentar": return ["Bquys bchibysuca", "try · Cam bquysqua (" + n.error + ")"];
+      case "Asegurar": return ["Ocasac zegusqua", "assert"];
+      case "Imprimir": return ["Muyian bgasqua", "print"];
+      case "Retornar": return ["Zuhuscansuca", "return"];
+      case "Funcion": return ["Bquysqua " + n.nombre, "(" + n.params.map(function (p) { return p.vtipo + " " + p.nombre; }).join(", ") + ")" + (n.ret ? " -> " + n.ret : "")];
+      case "ExprSentencia": return ["Expresión", ""];
+      case "Bloque": return ["{ }", n.body.length + " sentencias"];
+      case "Binaria": return [n.op, "operación"];
+      case "Unaria": return [n.op, "unaria"];
+      case "Numero": return [String(n.valor) + (n.vtipo === "Azunga" && Number.isInteger(n.valor) ? ".0" : ""), n.vtipo];
+      case "Texto": return [JSON.stringify(n.valor), "Cubun"];
+      case "Logico": return [n.valor ? "Ocanxinga" : "Yenza", "Ocasa"];
+      case "Variable": return [n.nombre, "variable"];
+      case "Indice": return [n.nombre + "[ ]".repeat(n.indices.length), "índice"];
+      case "Arreglo": return ["[ ]", n.items.length + " elementos"];
+      case "Llamada": return [n.nombre + "( )", "llamada"];
+      case "Reduccion": return [n.op, "reducción"];
+    }
+    return [n.tipo, ""];
+  }
+  function hijos(n) {
+    switch (n.tipo) {
+      case "Programa": case "Bloque": return n.body;
+      case "Declaracion": return n.init ? [n.init] : [];
+      case "Asignacion": return [n.destino, n.valor];
+      case "Si": return [n.cond, n.entonces].concat(n.sino ? [n.sino] : []).filter(Boolean);
+      case "Mientras": return [n.cond, n.cuerpo].filter(Boolean);
+      case "Para": return [n.init, n.cond, n.act, n.cuerpo];
+      case "Escoger": return [n.expr].concat(n.casos.map(function (c) { return { tipo: "Caso", valor: c.valor, cuerpo: c.cuerpo, line: c.line }; }));
+      case "Intentar": return [n.cuerpo, n.manejo];
+      case "Asegurar": case "Imprimir": case "Retornar": case "ExprSentencia": case "Unaria": case "Reduccion": return [n.expr];
+      case "Funcion": return n.params.filter(function (p) { return p.def; }).map(function (p) { return p.def; }).concat([{ tipo: "Bloque", body: n.body, line: n.line }]);
+      case "Binaria": return [n.izq, n.der];
+      case "Indice": return n.indices;
+      case "Arreglo": return n.items;
+      case "Llamada": return n.args.concat(n.nombrados.map(function (a) { return a.expr; }));
+      case "Caso": return [n.valor, n.cuerpo];
+    }
+    return [];
+  }
+  function arbolHTML(n, prof) {
+    var e = n.tipo === "Caso" ? ["Aquyne", "case"] : etiqueta(n);
+    var hs = hijos(n);
+    var html = '<li><button class="nd" data-line="' + (n.line || "") + '"><span class="k">' + esc(e[0]) + '</span><span class="x">' + esc(e[1]) + (n.line ? " · L" + n.line : "") + "</span></button>";
+    if (hs.length && prof < 40) html += "<ul>" + hs.map(function (h) { return arbolHTML(h, prof + 1); }).join("") + "</ul>";
+    return html + "</li>";
+  }
+  function vistaArbol(c) {
+    $("v-arbol").innerHTML = '<p class="hint">El analizador sintáctico organiza los tokens en un árbol. Cada nodo lleva a su línea.</p><ul class="tree">' + arbolHTML(c.ast, 0) + "</ul>";
+  }
+  $("v-arbol").addEventListener("click", function (e) { var b = e.target.closest("[data-line]"); if (b && b.dataset.line) irALinea(+b.dataset.line); });
+
+  /* Ámbitos */
+  function ambitoHTML(s) {
+    var syms = s.simbolos.length ? s.simbolos.map(function (x) {
+      var ty = x.clase === "funcion" ? "Bquysqua · " + x.sobrecargas.map(function (o) { return "(" + o.firma.replace(/_/g, ", ") + ") -> " + o.ret; }).join(" | ") : x.vtipo;
+      return '<div class="sym"><code>' + esc(x.nombre) + '</code><span class="ty">' + esc(ty) + '</span><span class="ln">L' + x.line + "</span></div>";
+    }).join("") : '<div class="vacio">sin símbolos</div>';
+    return '<div class="scope"><div class="sh" data-line="' + (s.line || "") + '"><b>' + esc(s.etiqueta) + "</b><span>nivel " + s.nivel + (s.nivel ? " · línea " + s.line : "") + "</span></div>" +
+      '<div class="syms">' + syms + "</div>" + (s.hijos.length ? '<div class="kids">' + s.hijos.map(ambitoHTML).join("") + "</div>" : "") + "</div>";
+  }
+  function vistaAmbitos(c) {
+    $("v-ambitos").innerHTML = '<p class="hint">La tabla de símbolos: cada bloque, función y Amuyiaca abre un ámbito. Una variable con el mismo nombre en un ámbito interior oculta a la de afuera.</p>' + ambitoHTML(c.sem.ambitos);
+  }
+  $("v-ambitos").addEventListener("click", function (e) { var b = e.target.closest("[data-line]"); if (b && b.dataset.line) irALinea(+b.dataset.line); });
+
+  /* Gramática */
+  var GRAMATICA = [
+    "programa    = { sentencia } ;",
+    "sentencia   = declaracion \";\" | asignacion \";\" | si | mientras | para",
+    "            | escoger | intentar | funcion",
+    "            | \"Ocasac zegusqua\" \"(\" expresion \")\" \";\"",
+    "            | \"Muyian bgasqua\" \"(\" expresion \")\" \";\"",
+    "            | \"Zuhuscansuca\" expresion \";\" | expresion \";\" ;",
+    "declaracion = tipo ID [ \"=\" expresion ] ;",
+    "tipo        = \"Histuca\" | \"Azunga\" | \"Ocasa\" | \"Cubun\" | \"Suna\" | \"Achunoca\" ;",
+    "asignacion  = ID [ \"[\" expresion \"]\" [ \"[\" expresion \"]\" ] ] \"=\" expresion ;",
+    "si          = \"Fahacuca\" \"(\" expresion \")\" bloque [ \"Zac\" bloque ] ;",
+    "mientras    = \"Izone\" \"(\" expresion \")\" bloque ;",
+    "para        = \"Amuyiaca\" \"(\" declaracion \";\" expresion \";\" asignacion \")\" bloque ;",
+    "escoger     = \"Ys btasqua\" \"(\" expresion \")\" \"{\" caso { caso } \"}\" ;",
+    "caso        = \"Aquyne\" expresion \":\" bloque ;",
+    "intentar    = \"Bquys bchibysuca\" bloque \"Cam bquysqua\" \"(\" ID \")\" bloque ;",
+    "funcion     = \"Bquysqua\" ID \"(\" [ parametro { \",\" parametro } ] \")\" [ \"->\" tipo ] bloque ;",
+    "parametro   = tipo ID [ \"=\" expresion ] ;",
+    "bloque      = \"{\" { sentencia } \"}\" ;",
+    "",
+    "expresion   = o ;",
+    "o           = y { \"||\" y } ;",
+    "y           = igualdad { \"&&\" igualdad } ;",
+    "igualdad    = relacion { ( \"==\" | \"!=\" ) relacion } ;",
+    "relacion    = suma { ( \"<\" | \">\" | \"<=\" | \">=\" ) suma } ;",
+    "suma        = producto { ( \"+\" | \"-\" ) producto } ;",
+    "producto    = unario { ( \"*\" | \"/\" | \"%\" ) unario } ;",
+    "unario      = ( \"!\" | \"-\" ) unario | primario ;",
+    "primario    = NUM_ENTERO | NUM_DECIMAL | CADENA | \"Ocanxinga\" | \"Yenza\"",
+    "            | ID [ \"[\" expresion \"]\" [ \"[\" expresion \"]\" ] ]",
+    "            | ID \"(\" [ argumentos ] \")\"",
+    "            | reduccion \"(\" expresion \")\"",
+    "            | \"[\" [ expresion { \",\" expresion } ] \"]\" | \"(\" expresion \")\" ;",
+    "reduccion   = \"Hatan\" | \"Fiec agasqua\" | \"Cuhuma\" | \"Inguezunga\" ;",
+    "",
+    "(* Nivel léxico: expresiones regulares *)",
+    "ID          = [a-zA-Z_][a-zA-Z0-9_]* ;",
+    "NUM_ENTERO  = [0-9]+ ;",
+    "NUM_DECIMAL = [0-9]+ \\. [0-9]+ ;",
+    "CADENA      = \\\" ( [^\"\\\\] | \\\\. )* \\\" ;"
+  ];
+  $("v-gramatica").innerHTML = '<p class="hint">La gramática completa en EBNF. Las reglas de expresión van de menor a mayor precedencia: por eso <code>2 + 3 * 4</code> da 14.</p><div class="gram">' +
+    GRAMATICA.map(function (l) {
+      var h = esc(l).replace(/(&quot;|")([^"]*?)(")/g, '<span class="tm">"$2"</span>').replace(/^([a-z]+)(\s+=)/, '<span class="nt">$1</span>$2');
+      return h;
+    }).join("\n") + "</div>";
+
+  /* Vocabulario */
+  var D = CS.DICCIONARIO;
+  $("v-vocab").innerHTML = '<p class="hint">Las 24 palabras clave. Fiel: la palabra significa eso en el diccionario. Adaptación: es una metáfora a partir de su significado. Páginas de la edición del Instituto Caro y Cuervo.</p>' +
+    '<table class="vocab"><thead><tr><th>Palabra</th><th>Concepto</th><th>Según el diccionario</th><th>Pág.</th></tr></thead><tbody>' +
+    Object.keys(D).map(function (k) {
+      return '<tr><td class="w">' + esc(k) + "</td><td><code>" + D[k].es + "</code></td><td>" + esc(D[k].dice) + ' <span class="tag' + (D[k].tipo === "Fiel" ? " fiel" : "") + '">· ' + D[k].tipo + '</span></td><td class="n">' + D[k].pag + "</td></tr>";
+    }).join("") + "</tbody></table>";
+
+  /* ---------- Palabra bajo el cursor ---------- */
+  var RE_PAL = /(Fiec[ \t]+agasqua|Ys[ \t]+btasqua|Bquys[ \t]+bchibysuca|Cam[ \t]+bquysqua|Ocasac[ \t]+zegusqua|Muyian[ \t]+bgasqua|[A-Za-z_][A-Za-z0-9_]*)/g;
+  var palabraActual = null;
+  function palabraBajoCursor() {
+    var p = src.selectionStart, txt = src.value;
+    var ini = txt.lastIndexOf("\n", p - 1) + 1, fin = txt.indexOf("\n", p); if (fin < 0) fin = txt.length;
+    var linea = txt.slice(ini, fin), m, hallada = null;
+    RE_PAL.lastIndex = 0;
+    while ((m = RE_PAL.exec(linea))) {
+      if (ini + m.index <= p && p <= ini + m.index + m[0].length) { hallada = m[0].replace(/[ \t]+/, " "); break; }
+    }
+    if (hallada === palabraActual) return;
+    palabraActual = hallada;
+    var el = $("word"), d = hallada && D[hallada];
+    if (d) {
+      el.className = "word";
+      el.innerHTML = '<span class="w">' + esc(hallada) + '</span><span class="d">«' + esc(d.dice) + "» → <b>" + d.es + '</b></span><span class="m">Pág. ' + d.pag + " · " + d.tipo + " · Diccionario y gramática chibcha</span>";
+    } else if (hallada && CS.NATIVAS[hallada]) {
+      el.className = "word";
+      el.innerHTML = '<span class="w">' + esc(hallada) + '</span><span class="d">' + esc(CS.NATIVAS[hallada].desc) + '</span><span class="m">Función nativa del playground (no es parte de la gramática)</span>';
+    } else {
+      el.className = "word vacio";
+      el.innerHTML = '<span class="w">—</span><span class="d">Pon el cursor sobre una palabra muisca para ver qué significa.</span><span class="m">Fuente: Diccionario y gramática chibcha</span>';
+    }
+  }
+  ["click", "keyup", "focus"].forEach(function (ev) { src.addEventListener(ev, palabraBajoCursor); });
+
+  /* ---------- Ejemplos ---------- */
+  $("examples").innerHTML = EJ.map(function (e) {
+    return '<button class="ex" data-id="' + e.id + '"><b>' + esc(e.titulo) + "</b><span>" + esc(e.resumen) + "</span></button>";
+  }).join("");
+  function cargar(id, forzar) {
+    var e = EJ.filter(function (x) { return x.id === id; })[0] || EJ[0];
+    actual = e;
+    var guardado = forzar ? null : leer("cs-codigo-" + e.id);
+    src.value = guardado !== null && guardado !== undefined ? guardado : e.codigo;
+    if (forzar) guardar("cs-codigo-" + e.id, e.codigo);
+    $("fname").textContent = e.id + ".ch";
+    Array.prototype.forEach.call(document.querySelectorAll(".ex"), function (b) { b.setAttribute("aria-current", b.dataset.id === e.id ? "true" : "false"); });
+    src.scrollTop = 0;
+    estado("st-run", "", "Lista", "pulsa Ejecutar");
+    $("v-consola").innerHTML = '<span class="idle">' + esc(e.resumen) + " Pulsa <b>Ejecutar</b> para correrlo.</span>";
+    palabraActual = undefined;
+    compilar(); palabraBajoCursor();
+  }
+  $("examples").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".ex"); if (!b) return;
+    if (location.hash !== "#" + b.dataset.id) location.hash = b.dataset.id; else cargar(b.dataset.id);
+  });
+  $("reset").addEventListener("click", function () { cargar(actual.id, true); });
+  window.addEventListener("hashchange", function () { cargar(location.hash.slice(1)); });
+
+  cargar(location.hash.slice(1) || "hunza");
+})();
+</script>
+</body>
+</html>

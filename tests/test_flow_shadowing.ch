@@ -31,11 +31,11 @@ Amuyiaca (Histuca i = 0 ; i < 5 ; i = i + 1) {
 
 // 4. Estructura Ys btasqua (Switch-Case)
 Ys btasqua (control) {
-    A!histuc 1: {
+    Aquyne 1: {
         Histuca control = 11; // Shadowing dentro del caso
         Muyian bgasqua(control);
     }
-    A!histuc 10: {
+    Aquyne 10: {
         estado = "diez";
     }
 }

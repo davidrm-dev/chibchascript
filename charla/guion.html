@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guion ChibchaScript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Guion para leer en el teléfono antes de subir: bloques por minuto, cada uno con sus diapositivas y lo que se dice. */
+:root {
+  --bg: #eef0e9;
+  --surface: #f8f9f5;
+  --surface-2: #e2e6dd;
+  --ink: #15201b;
+  --muted: #4f5b54;
+  --gold: #8a5d0a;
+  --gold-fill: #d9a63e;
+  --paramo: #23493d;
+  --paramo-soft: #dbe7e1;
+  --bad: #9b2c2c;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111814; --surface: #18201c; --surface-2: #212b26; --ink: #e8ece6; --muted: #a2ada6;
+    --gold: #e2b04a; --gold-fill: #d9a63e; --paramo: #8fd2b6; --paramo-soft: #1f3530; --bad: #f19488; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111814; --surface: #18201c; --surface-2: #212b26; --ink: #e8ece6; --muted: #a2ada6;
+  --gold: #e2b04a; --gold-fill: #d9a63e; --paramo: #8fd2b6; --paramo-soft: #1f3530; --bad: #f19488; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.6; }
+a { color: var(--paramo); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold-fill); outline-offset: 2px; }
+.top { background: #13201a; color: #eef0e9; }
+.top .in { max-width: 920px; margin: 0 auto; padding: 48px 20px 40px; display: grid; gap: 14px; }
+h1, h2, h3 { margin: 0; line-height: 1.12; text-wrap: balance; letter-spacing: -0.015em; }
+h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 800; letter-spacing: -0.03em; }
+.top p { margin: 0; color: #c3d2c9; font-size: 19px; max-width: 60ch; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.links a { background: var(--gold-fill); color: #13201a; text-decoration: none; font-weight: 700; padding: 10px 18px; }
+.links a.alt { background: #23493d; color: #eef0e9; }
+nav { position: sticky; top: 0; z-index: 2; background: var(--surface-2); }
+nav .in { max-width: 920px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+nav a { white-space: nowrap; padding: 12px 10px; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
+nav a:hover { color: var(--ink); }
+main { max-width: 920px; margin: 0 auto; padding: 8px 20px 80px; }
+section { padding-top: 56px; scroll-margin-top: 48px; }
+h2 { font-size: 32px; font-weight: 800; margin-bottom: 16px; }
+h3 { font-size: 21px; font-weight: 700; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { font-size: 19px; color: var(--muted); }
+ul { margin: 0 0 12px; padding-left: 20px; max-width: 68ch; }
+li { margin-bottom: 6px; }
+
+.block { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px; padding: 22px 0 26px; }
+.block + .block { border-top: 2px solid var(--surface-2); }
+.time b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.time span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.slides { font-size: 14px; font-weight: 600; color: var(--gold); margin-bottom: 4px; display: block; }
+.slides a { color: var(--gold); }
+.say { background: var(--surface); padding: 14px 18px; margin: 10px 0 12px; border-left: 5px solid var(--gold-fill); }
+.say p { margin: 0 0 8px; }
+.say p:last-child { margin-bottom: 0; }
+.do { font-size: 15px; color: var(--muted); }
+.do b { color: var(--ink); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 16px; }
+.cell { background: var(--surface); padding: 16px 18px; }
+.cell h3 { margin-bottom: 6px; }
+.cell p { margin: 0; font-size: 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 8px 0 16px; background: var(--surface); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--surface-2); vertical-align: top; }
+th { font-size: 14px; color: var(--muted); font-weight: 600; }
+.big { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 6px 0 14px; max-width: 30ch; }
+.alt-list { display: grid; gap: 10px; margin: 8px 0 12px; }
+.alt-list p { background: var(--surface); padding: 12px 16px; margin: 0; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--paramo-soft); padding: 1px 5px; }
+.warn { color: var(--bad); font-weight: 600; }
+.check { list-style: none; padding: 0; }
+.check li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+.check input { width: 18px; height: 18px; margin-top: 4px; accent-color: #23493d; }
+footer { color: var(--muted); font-size: 14px; padding-top: 48px; }
+footer ul { padding-left: 18px; }
+
+@media (max-width: 640px) {
+  .block { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .time b { display: inline; font-size: 24px; margin-right: 8px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <h1>Guion: ChibchaScript</h1>
+    <p>Qué decir en cada diapositiva, minuto a minuto. 35 minutos de charla, 36 diapositivas y 5 minutos de preguntas.</p>
+    <div class="links">
+      <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB">Abrir las diapositivas</a>
+      <a class="alt" href="https://claude.ai/artifact/Npn42DRfe4V1EmEq5yWCv2">Abrir el playground</a>
+    </div>
+  </div>
+</header>
+<nav aria-label="Secciones"><div class="in">
+  <a href="#antes">Antes de subir</a>
+  <a href="#guion">Guion</a>
+  <a href="#chibcha">Chibcha y muisca</a>
+  <a href="#enigma">Enigma</a>
+  <a href="#cierre">El cierre</a>
+  <a href="#demo">Demo</a>
+  <a href="#preguntas">Preguntas</a>
+</div></nav>
+
+<main>
+<section id="antes">
+  <h2>Antes de subir</h2>
+  <ul class="check">
+    <li><input type="checkbox" id="a1"><label for="a1">Comparte el playground y las diapositivas con enlace público desde su página en claude.ai. Si no, el enlace de la última diapositiva no abre para el público.</label></li>
+    <li><input type="checkbox" id="a2"><label for="a2">Escanea con tu celular los tres QR del final (tu web, tus redes y el Student Builder Group) desde el proyector del auditorio.</label></li>
+    <li><input type="checkbox" id="a3"><label for="a3">Abre el playground en una pestaña aparte, en tema oscuro, con el ejemplo «Hola, Hunza» cargado.</label></li>
+    <li><input type="checkbox" id="a4"><label for="a4">Prueba el proyector: que el código de la diapositiva 2 se lea desde la última fila.</label></li>
+    <li><input type="checkbox" id="a5"><label for="a5">Ten listo el video del taller de pronunciación en el segundo exacto que vas a usar.</label></li>
+    <li><input type="checkbox" id="a6"><label for="a6">Plan B sin internet: la diapositiva 31 es una captura del playground, y el compilador en C corre en tu portátil con <code>make test</code>.</label></li>
+  </ul>
+</section>
+
+<section id="guion">
+  <h2>Guion minuto a minuto</h2>
+  <p class="lead">Cada bloque dice qué diapositivas cubre, qué decir y qué hace el público. Las frases entre comillas son una propuesta: dilas con tus palabras.</p>
+
+  <div class="block">
+    <div class="time"><b>0:00</b><span>2 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-1">1</a> a 3 · Apertura</span>
+      <h3>Un programa que nadie entiende</h3>
+      <div class="say">
+        <p>(Diapositiva 2, cinco segundos de silencio.) «¿Alguien sabe qué lenguaje es este? No es Python. No es Rust. En media hora todos ustedes lo van a poder leer en voz alta.»</p>
+        <p>(Diapositiva 3.) «Soy David, [rol]. [Una frase de tu comunidad]. Y hoy no les vengo a hablar de IA.»</p>
+      </div>
+      <p class="do">Deja el programa sin explicar: es la pregunta que mantiene la atención hasta el final.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>2:00</b><span>2 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-4">4</a> y 5</span>
+      <h3>Descanso dopamínico</h3>
+      <div class="say">
+        <p>«Llevamos todo el día hablando de computadoras. Les propongo un descanso: algo que aprendí de nuestra cultura. Levanten la mano los de Boyacá. ¿Cundinamarca? ¿Quién tiene abuelos de por aquí?»</p>
+        <p>«Ahora levanten la mano si hoy dijeron una palabra muisca.» (Casi nadie.) «Boyacá. Tunja. Sogamoso. Chía. Guatavita. Curuba. Guadua. Ya pueden levantarla todos.»</p>
+      </div>
+      <p class="do"><b>Público:</b> manos arriba dos veces.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>4:00</b><span>3 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-6">6</a> a 8</span>
+      <h3>Bajo nuestros pies: Hunza</h3>
+      <div class="say">
+        <p>«Están sentados sobre Hunza. Tunja se fundó en 1539 encima de la capital del zaque, que gobernaba el norte del altiplano. El zipa gobernaba el sur desde Bacatá, lo que hoy es Bogotá.»</p>
+        <p>«Tenían dioses: Bachué, la madre, que salió de la laguna de Iguaque, aquí cerca de Villa de Leyva. Sué, el sol. Chía, la luna. Bochica, que según el relato abrió el Salto del Tequendama. Casi todo esto nos llegó contado por cronistas españoles.»</p>
+      </div>
+      <p class="do">Menciona que los Cojines del Zaque se pueden visitar mañana.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>7:00</b><span>3 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-9">9</a> a 11</span>
+      <h3>Muysca, chibcha y rolo</h3>
+      <div class="say">
+        <p>«¿Qué creen que significa muysca?» (Espera.) «Gente. Y el idioma se llamaba muysc cubun: la palabra de la gente.»</p>
+        <p>«Ahora, una aclaración. Chibcha es la familia; muisca es el pueblo. Las lenguas chibchas van de Honduras a Colombia: el guna en Panamá, el bribri en Costa Rica, el kogui y el arhuaco en la Sierra Nevada, el u’wa aquí al lado. El muisca es una de ellas.»</p>
+        <p>«¿A cuántos boyacenses aquí les han dicho rolos?» (Risas.) «Desde afuera meten a todo el altiplano en el mismo costal. Con las lenguas pasó igual: como la muisca fue la mejor documentada, toda la familia quedó con su nombre. Por eso decimos los muiscas, no los chibchas.»</p>
+      </div>
+      <p class="do"><b>Público:</b> adivinan qué significa muysca. La explicación completa está en <a href="#chibcha">Chibcha y muisca</a>.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>10:00</b><span>5 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-12">12</a> a 17</span>
+      <h3>Cómo se pierde una lengua</h3>
+      <div class="say">
+        <p><b>1537.</b> «Llegan los españoles a Hunza. Arde el Templo del Sol. En un siglo, la población indígena se reduce a una quinta parte.»</p>
+        <p><b>1619.</b> «Aquí viene la paradoja. Desde 1580 hay una cátedra de lengua muisca y no ordenan sacerdotes que no la hablen. Fray Bernardo de Lugo publica la gramática. La lengua se escribe… para evangelizar.»</p>
+        <p><b>1770.</b> «Una Real Cédula de Carlos III ordena dejar de hablar las lenguas indígenas. Hacia el siglo XVIII, el muisca deja de ser lengua materna.»</p>
+        <p><b>1787.</b> «Y el giro: Catalina la Grande, emperatriz de Rusia, quiere un diccionario de todas las lenguas del mundo. Pide las gramáticas. Mutis las hace copiar y guarda los originales. Gracias a eso existe el manuscrito que yo usé.»</p>
+        <p>(Diapositiva 17, despacio.) «Una lengua no muere con su último hablante. Empieza a morir cuando se prohíbe enseñarla.»</p>
+      </div>
+      <p class="do">Tres segundos de silencio después de la frase.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>15:00</b><span>2 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-18">18</a> y 19</span>
+      <h3>Lo que se pierde: una forma de pensar</h3>
+      <div class="say">
+        <p>«El muisca tenía tres palabras para la verdad: ocasa, la verdad como cosa; aguesnuque, como ello es; ocanxinga, ciertamente. Y contaban en base 20: gueta es veinte, los dedos de manos y pies. Cuarenta es gueboza, dos veintes.»</p>
+      </div>
+      <p class="do">Ocasa y Ocanxinga son el tipo booleano y el <code>true</code> de ChibchaScript: dilo, es el primer guiño al código.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>17:00</b><span>2 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-20">20</a> y 21</span>
+      <h3>Quienes la están devolviendo</h3>
+      <div class="say">
+        <p>«Uricoechea publicó una gramática en 1871. El Instituto Caro y Cuervo editó el manuscrito en 1987. Desde 2008 el grupo Muysccubun tiene un diccionario en línea. Y hoy los cabildos muiscas de Suba, Bosa, Cota, Chía y Sesquilé la enseñan.»</p>
+        <p>(15 segundos del video. Pide que repitan «Muyian bgasqua».)</p>
+        <p>«Recuperar una lengua es ingeniería inversa: solo quedaron los manuales. Un lenguaje de programación es lo contrario: es su manual.»</p>
+      </div>
+      <p class="do"><b>Público:</b> repite una palabra en muisca.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>19:00</b><span>3 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-22">22</a> a 24</span>
+      <h3>Enigma y el navajo</h3>
+      <div class="say">
+        <p>«En la Segunda Guerra Mundial, Alemania cifraba sus mensajes con una máquina: Enigma. Se rompió. Los polacos en 1932, Turing y Bletchley Park después.»</p>
+        <p>«Estados Unidos usó otra cosa: una lengua. Los Marines navajos transmitían en su idioma. Nunca se rompió.»</p>
+        <p>«Y lo más duro: a esos mismos jóvenes los castigaban en la escuela por hablar navajo. Es la cédula de 1770, otra vez.»</p>
+      </div>
+      <p class="do">Ver <a href="#enigma">Enigma</a> para los datos y cómo conecta con la demo.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>22:00</b><span>4 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-25">25</a> a 27</span>
+      <h3>¿Qué es un lenguaje formal?</h3>
+      <div class="say">
+        <p>«“Vi al hombre con el telescopio.” ¿Quién tiene el telescopio? Una lengua natural tolera esa duda. Un lenguaje formal no: un alfabeto, reglas escritas y cero ambigüedad.»</p>
+        <p>«¿Cuánto da 2 + 3 * 4?» (Si alguien dice 20, perfecto.) «Siempre 14: la gramática lo decide.»</p>
+        <p>«La jerarquía de Chomsky: las expresiones regulares cortan palabras; las gramáticas libres de contexto dan estructura; lo que depende del contexto, como no usar una variable sin declararla, lo resuelve la tabla de símbolos.»</p>
+        <p>«¿Quién funciona así? Todos: PHP, PostgreSQL y Bash con Bison; Python con un parser PEG; y los modelos de lenguaje que vieron hoy también trabajan con tokens y con gramáticas para responder JSON.»</p>
+      </div>
+      <p class="do"><b>Público:</b> calcula 2 + 3 * 4.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>26:00</b><span>7 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-28">28</a> a 32 · Demo</span>
+      <h3>ChibchaScript por dentro</h3>
+      <div class="say">
+        <p>«Cuatro fases: léxico, sintáctico, semántico y ejecución. En C, con Flex y Bison, las tres primeras. En el navegador, las cuatro.»</p>
+        <p>(Diapositiva 29.) «Aquí una palabra de un manuscrito de 1600 se vuelve un token. Los verbos muiscas son compuestos, así que el léxico acepta palabras clave de dos palabras.»</p>
+        <p>(Diapositiva 30.) «Busqué “si” en el diccionario y encontré Fahacuca, que significa “acaso”, por casualidad. En muisca el “si” no es una palabra: es el sufijo -nan pegado al verbo. Zebquysqua-nan: si yo estoy haciendo.»</p>
+        <p>(Diapositiva 31: demo, ver <a href="#demo">plan de demo</a>.)</p>
+        <p>(Diapositiva 32.) «Encuentren el error.» (Esperan.) «Falta el punto y coma en la línea 3, pero el compilador dice línea 4. ¿Por qué? Porque solo lo descubre cuando ve el siguiente token.»</p>
+      </div>
+      <p class="do"><b>Público:</b> encuentra el error.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="time"><b>33:00</b><span>2 min</span></div>
+    <div>
+      <span class="slides">Diapositivas <a href="https://claude.ai/artifact/YKBTFUgs1WcFvTeoPUGEvB#slide-33">33</a> a 36 · Cierre</span>
+      <h3>Léanlo conmigo</h3>
+      <div class="say">
+        <p>«¿Se acuerdan del programa del principio? Léanlo conmigo.» (Todos en voz alta.) «Acaso estamos aquí: descubre el saludo. Hola, Hunza.»</p>
+        <p>(Diapositiva 34: la frase de cierre, ver <a href="#cierre">El cierre</a>.)</p>
+        <p>(Diapositiva 35.) «El código es abierto. Pruébenlo, rómpanlo y propongan palabras, con su página del diccionario.»</p>
+      </div>
+      <p class="do"><b>Público:</b> lee el programa en coro. Termina con la frase, no con «gracias, ¿preguntas?».</p>
+    </div>
+  </div>
+</section>
+
+<section id="chibcha">
+  <h2>La diferencia entre chibcha y muisca</h2>
+  <div class="pair">
+    <div class="cell"><h3>Chibcha</h3><p>Una familia de lenguas, como «romance» es la familia del español, el portugués y el francés. Va de Honduras a Colombia: pech, rama, bribri, cabécar, ngäbe, guna, kogui, arhuaco, wiwa, u’wa, barí y muisca, entre otras. Muchas siguen vivas.</p></div>
+    <div class="cell"><h3>Muisca</h3><p>Un pueblo del altiplano cundiboyacense, que todavía existe. Su lengua es el muysccubun: «la palabra de la gente». Muysca significa gente u hombre (págs. 266 y 271 del diccionario).</p></div>
+  </div>
+  <p>¿Por qué se confunden? Los españoles documentaron mucho la lengua muisca, para evangelizar, y a esa lengua la llamaron también «chibcha». En el siglo XIX, cuando los lingüistas agruparon las lenguas emparentadas, la familia entera tomó el nombre de la más conocida.</p>
+  <h3 style="margin:20px 0 8px;">La analogía con «rolo»</h3>
+  <table>
+    <tr><th></th><th>Lo que dicen desde afuera</th><th>Lo que es en realidad</th></tr>
+    <tr><td><b>Gente</b></td><td>«Todos son rolos»</td><td>Bogotanos, tunjanos, sogamoseños, duitamenses…</td></tr>
+    <tr><td><b>Lenguas</b></td><td>«Todos son chibchas»</td><td>Muiscas, u’was, koguis, gunas, bribris…</td></tr>
+  </table>
+  <p>Funciona porque en Tunja casi todos han oído que les digan rolos sin serlo, y a casi nadie le gusta. El chiste abre la puerta y la tabla deja la idea clara: un nombre de afuera que borra las diferencias.</p>
+</section>
+
+<section id="enigma">
+  <h2>Enigma y el navajo</h2>
+  <ul>
+    <li><b>Enigma.</b> Máquina alemana de rotores: cada tecla movía un rotor, así la misma letra se cifraba distinto cada vez. Marian Rejewski la rompió en Polonia en 1932; Alan Turing y Bletchley Park construyeron la Bombe para leerla durante la guerra.</li>
+    <li><b>La debilidad que conecta con tu demo.</b> Por el reflector, ninguna letra se cifraba como sí misma. En el playground, el ejemplo «Máquina Enigma» cifra 26 letras A con un <code>Ocasac zegusqua</code> que comprueba que ninguna salió como A.</li>
+    <li><b>Los code talkers navajos.</b> Marines de Estados Unidos que transmitían en navajo en el Pacífico, entre 1942 y 1945. El código nunca se descifró.</li>
+    <li><b>El paralelo.</b> Los internados de Estados Unidos castigaban a los niños por hablar navajo. La misma lengua que prohibían ayudó a ganar una guerra. Es la cédula de 1770 en otro continente.</li>
+  </ul>
+  <p class="big">Una máquina se rompe con matemática. Una lengua no es un cifrado: es una forma de pensar.</p>
+</section>
+
+<section id="cierre">
+  <h2>El cierre</h2>
+  <p>En pantalla (diapositiva 34):</p>
+  <p class="big">Muysca: gente. Muysc cubun: la palabra de la gente. Hoy esa palabra también compila.</p>
+  <p>Lo que dices:</p>
+  <div class="say">
+    <p>«Durante 250 años esa palabra estuvo prohibida. Pero una lengua vive mientras alguien la nombre. Antes de ser ingenieros, programadores o boyacenses, somos eso: muysca, gente. Y la gente que recuerda su palabra no desaparece.»</p>
+  </div>
+  <p>Otras dos versiones, por si alguna te sale más natural:</p>
+  <div class="alt-list">
+    <p>«No somos herederos de una lengua muerta. Somos el código fuente de una cultura viva, y nos toca seguir compilándola.»</p>
+    <p>«Nos dijeron que esta tierra no tenía palabra propia. La tenía: se llamaba muysc cubun. Hoy la escribimos en código, y corre.»</p>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>Plan de demo</h2>
+  <ul>
+    <li><b>Hola, Hunza.</b> Pulsa Ejecutar. Pon el cursor sobre <code>Fahacuca</code>: abajo aparece lo que dice el diccionario y su página.</li>
+    <li><b>Pestaña Tokens.</b> Muestra que <code>Muyian bgasqua</code> sale como un solo token <code>PRINT</code>.</li>
+    <li><b>Pestaña Árbol.</b> El programa como árbol sintáctico. Haz clic en un nodo y salta a su línea.</li>
+    <li><b>Máquina Enigma.</b> Cifra HOLA HUNZA, lo descifra y prueba que ninguna A sale como A.</li>
+    <li><b>Errores a propósito.</b> Los mismos 8 errores que reporta el compilador en C, en las mismas líneas.</li>
+    <li>Si sobra tiempo: <b>Contar en muisca</b> o <b>Tejido de rombos</b>.</li>
+  </ul>
+  <p><span class="warn">Si falla internet:</span> la diapositiva 31 tiene la captura de Enigma, y en tu portátil <code>make test</code> y <code>./chibchascript --tokens tests/test_basic_types.ch</code> corren sin red.</p>
+</section>
+
+<section id="preguntas">
+  <h2>Preguntas nuevas que te pueden hacer</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
+    <tr><td>¿El compilador en C ejecuta?</td><td>No: es el front-end (léxico, sintáctico y semántico). El playground reimplementa la misma gramática en JavaScript y agrega el intérprete. Es el siguiente paso para la versión en C.</td></tr>
+    <tr><td>¿Por qué el playground está en JavaScript?</td><td>Para que cualquiera lo pruebe desde el teléfono sin instalar nada. Da los mismos 8 errores que el de C en el archivo de pruebas.</td></tr>
+    <tr><td>¿Los muiscas desaparecieron?</td><td>No. Hay cabildos muiscas reconocidos en Suba, Bosa, Cota, Chía y Sesquilé. Lo que dejó de hablarse como lengua materna fue el idioma.</td></tr>
+    <tr><td>¿Las lenguas chibchas están muertas?</td><td>No. El kogui, el arhuaco, el u’wa, el guna y el bribri, entre otras, se hablan hoy.</td></tr>
+    <tr><td>¿La Enigma del playground es real?</td><td>Es una versión simplificada: un rotor (el I del ejército alemán) y el reflector B, con su cableado real. La real tenía tres o más rotores y un tablero de conexiones.</td></tr>
+    <tr><td>¿De dónde salen los números?</td><td>Del mismo manuscrito, págs. 161 y 162: ata, boza, mica… gueta es veinte y asaqy significa «y más».</td></tr>
+  </table>
+  <p>Las preguntas de la guía anterior (apropiación cultural, Flex y Bison, pronunciación, IA) siguen valiendo.</p>
+</section>
+
+<footer>
+  <h3 style="margin-bottom:8px;">Fuentes</h3>
+  <ul>
+    <li><em>Diccionario y gramática chibcha</em>, Ms. 158, ed. María Stella González de Pérez, Instituto Caro y Cuervo.</li>
+    <li>Universidad del Rosario, Archivo Histórico: «Momentos de una lengua extinta» y «Las gramáticas chibchas de Lugo y Uricoechea».</li>
+    <li>Wikipedia: Muisca language, Chibchan languages, Enigma machine, Navajo code talkers (confianza media).</li>
+    <li>Imágenes de las diapositivas: Wikimedia Commons, con sus créditos en la diapositiva 36.</li>
+  </ul>
+</footer>
+</main>
+<script>
+(function () {
+  var KEY = "guion-chibchascript-antes";
+  var boxes = document.querySelectorAll(".check input");
+  var s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  boxes.forEach(function (b) {
+    if (s[b.id]) b.checked = true;
+    b.addEventListener("change", function () {
+      s[b.id] = b.checked ? 1 : 0;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

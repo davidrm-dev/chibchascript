@@ -1,0 +1,9 @@
+<section id="chomsky" class="dark">
+<h2 class="h2 a1">La jerarquía de Chomsky</h2>
+<div class="box b4 a2"><p class="small soft">Tipo 0 · Recursivamente enumerables</p>
+<div class="box b3"><p class="small">Tipo 1 · Sensibles al contexto → <b>semántica</b>: no usar una variable sin declararla</p>
+<div class="box b2"><p class="small">Tipo 2 · Libres de contexto → <b>sintaxis</b>: Bison, src/chibcha.y</p>
+<div class="box"><p class="small">Tipo 3 · Regulares → <b>léxico</b>: Flex, src/chibcha.l</p></div>
+</div></div></div>
+<aside>Cada nivel reconoce más que el anterior. Las expresiones regulares cortan palabras. Las gramáticas libres de contexto dan estructura a las frases. Lo que depende del contexto, como «declarar antes de usar», lo resuelve la tabla de símbolos.</aside>
+</section>

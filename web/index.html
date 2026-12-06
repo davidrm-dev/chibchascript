@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChibchaScript: recursos</title>
+<meta name="description" content="Recursos de la charla ChibchaScript en BoyaConf 2026: el código del compilador, cómo correrlo, un playground en el navegador, las diapositivas, los libros y el video de pronunciación.">
+<link rel="artifact-thumbnail" href="assets/img/mural-1000.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="saltar" href="#probar">Saltar al playground</a>
+
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="ChibchaScript, inicio">
+    <svg viewBox="0 0 7 7" width="28" height="28" aria-hidden="true" shape-rendering="crispEdges"><path fill="#E8B030" d="M3 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1z"/><path fill="#D9472B" d="M3 2h1v1h1v1h-1v1h-1v-1h-1v-1h1z"/></svg>
+    ChibchaScript
+  </a>
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="#probar">Probar</a></li>
+      <li><a href="#palabras">Palabras</a></li>
+      <li><a href="#instalar">Instalar</a></li>
+      <li><a href="#diapositivas">Diapositivas</a></li>
+      <li><a href="#lecturas">Lecturas</a></li>
+      <li><a href="#pronunciacion">Pronunciación</a></li>
+      <li><a href="#autor">Autor</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+<section id="inicio" class="heroe">
+  <picture class="heroe-img">
+    <source media="(max-width: 700px)" srcset="assets/img/mural-1000.jpg">
+    <img src="assets/img/mural-2000.jpg" width="2000" height="1054" alt="Mural en pixel art: una mujer muisca con corona de oro escalonada sostiene una luz entre las manos; detrás, rayos de sol, frailejones y una laguna del altiplano.">
+  </picture>
+  <div class="heroe-panel">
+    <h1>ChibchaScript</h1>
+    <p class="heroe-lema">Un lenguaje de programación con palabras del muisca.</p>
+    <p>Aquí dejé todo lo de mi charla en BoyaConf 2026, en Tunja: el código del compilador, cómo correrlo, las diapositivas, los libros que leí y el video con el que practiqué la pronunciación.</p>
+    <div class="acciones">
+      <a class="btn btn-oro" href="#probar">Probar el lenguaje</a>
+      <a class="btn btn-borde" href="https://github.com/davidrm-dev/chibchascript">Ver el código en GitHub</a>
+    </div>
+  </div>
+</section>
+
+<div class="greca" aria-hidden="true"></div>
+
+<section id="probar" class="campo campo-monte">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Escribe y corre ChibchaScript</h2>
+      <p>Este playground corre en tu navegador. Usa un motor en JavaScript con las mismas reglas del compilador en C, y además ejecuta el programa para que veas lo que imprime <code>Muyian bgasqua</code>.</p>
+    </div>
+    <div class="ejemplos" role="group" aria-label="Ejemplos" id="ejemplos"></div>
+    <div class="ide">
+      <div class="editor-col">
+        <div class="editor-barra">
+          <span id="ejemplo-resumen">Elige un ejemplo o escribe el tuyo.</span>
+          <span class="atajo">Ctrl + Enter corre. Esc y luego Tab sale del editor.</span>
+        </div>
+        <div class="editor" id="editor">
+          <pre class="resaltado" aria-hidden="true"><code id="resaltado"></code></pre>
+          <textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código ChibchaScript"></textarea>
+        </div>
+        <div class="editor-acciones">
+          <button class="btn btn-oro" id="correr" type="button">Correr</button>
+          <button class="btn btn-borde" id="restaurar" type="button">Volver al ejemplo</button>
+        </div>
+      </div>
+      <div class="salida-col">
+        <h3>Salida</h3>
+        <pre class="consola" id="consola" aria-live="polite">Pulsa Correr para ver lo que imprime el programa.</pre>
+        <h3>Lo que revisó el compilador</h3>
+        <ul class="diags" id="diags"><li class="ok">Todavía no has corrido nada.</li></ul>
+      </div>
+    </div>
+    <div class="glosas">
+      <h3>Palabras muiscas en este programa</h3>
+      <p class="nota">Toca una para ver qué dice el diccionario.</p>
+      <div class="fichas" id="fichas"></div>
+      <p class="glosa" id="glosa" aria-live="polite"></p>
+    </div>
+    <noscript><p class="aviso">El playground necesita JavaScript. El código fuente está en GitHub.</p></noscript>
+  </div>
+</section>
+
+<div class="greca greca-b" aria-hidden="true"></div>
+
+<section id="palabras" class="campo campo-hueso">
+  <div class="ancho palabras">
+    <figure class="sprite sprite-tunjo">
+      <img src="assets/img/tunjo.png" width="640" height="640" alt="Tunjo muisca de oro dibujado en pixel art.">
+    </figure>
+    <div>
+      <div class="cabeza">
+        <h2>Las 24 palabras y su página</h2>
+        <p>Todas salen del <cite>Diccionario y gramática chibcha</cite> del Instituto Caro y Cuervo. <strong>Fiel</strong> quiere decir que la palabra significa eso en el diccionario. <strong>Adaptación</strong> quiere decir que la usé como metáfora.</p>
+      </div>
+      <div class="tabla-caja">
+        <table class="stack vocab">
+          <thead><tr><th>ChibchaScript</th><th>Equivale a</th><th>Según el diccionario</th><th class="num">Pág.</th><th>Tipo</th></tr></thead>
+          <tbody id="vocab"></tbody>
+        </table>
+      </div>
+      <p class="nota">En muisca el «si» condicional no es una palabra suelta: es el sufijo <em>-nan</em> pegado al verbo (<em>zebquysquanan</em>, «si yo estoy haciendo», pág. 89). Por eso <code>Fahacuca</code>, «acaso», es lo más cercano. Las páginas son las del libro impreso; en el PDF de 2019 hay que sumar 44.</p>
+    </div>
+  </div>
+</section>
+
+<section id="instalar" class="campo campo-barro">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Correr el compilador en tu computador</h2>
+      <p>El compilador está escrito en C con Flex y Bison. Revisa que el programa esté bien escrito y bien tipado, y te dice en qué línea falla. Todavía no lo ejecuta: para ver la salida, usa el playground de arriba.</p>
+    </div>
+    <ol class="pasos">
+      <li>
+        <h3>Instala gcc, Flex y Bison</h3>
+        <div class="pestanas" role="tablist" aria-label="Sistema operativo">
+          <button role="tab" aria-selected="true" aria-controls="so-mac" id="t-mac" type="button">macOS</button>
+          <button role="tab" aria-selected="false" aria-controls="so-linux" id="t-linux" type="button" tabindex="-1">Linux</button>
+          <button role="tab" aria-selected="false" aria-controls="so-win" id="t-win" type="button" tabindex="-1">Windows</button>
+        </div>
+        <div class="panel" role="tabpanel" id="so-mac" aria-labelledby="t-mac">
+          <div class="cmd"><pre><code>xcode-select --install</code></pre><button class="copiar" type="button">Copiar</button></div>
+          <p>Las herramientas de línea de comandos de Apple ya traen gcc (clang), Flex y Bison 2.3. Con eso basta.</p>
+        </div>
+        <div class="panel" role="tabpanel" id="so-linux" aria-labelledby="t-linux" hidden>
+          <div class="cmd"><pre><code>sudo apt install build-essential flex bison</code></pre><button class="copiar" type="button">Copiar</button></div>
+          <p>En Fedora: <code>sudo dnf install gcc make flex bison</code>.</p>
+        </div>
+        <div class="panel" role="tabpanel" id="so-win" aria-labelledby="t-win" hidden>
+          <div class="cmd"><pre><code>wsl --install</code></pre><button class="copiar" type="button">Copiar</button></div>
+          <p>Córrelo en PowerShell como administrador y reinicia. Abre Ubuntu y sigue con el comando de Linux.</p>
+        </div>
+      </li>
+      <li>
+        <h3>Descarga el código</h3>
+        <div class="cmd"><pre><code>git clone https://github.com/davidrm-dev/chibchascript.git
+cd chibchascript</code></pre><button class="copiar" type="button">Copiar</button></div>
+      </li>
+      <li>
+        <h3>Compila y corre las pruebas</h3>
+        <div class="cmd"><pre><code>make
+make test</code></pre><button class="copiar" type="button">Copiar</button></div>
+        <p>Son seis pruebas. La última, <code>test_errors.ch</code>, tiene ocho errores a propósito y debe terminar reportándolos.</p>
+      </li>
+      <li>
+        <h3>Revisa un programa</h3>
+        <div class="cmd"><pre><code>./chibchascript tests/test_basic_types.ch
+./chibchascript --tokens tests/test_basic_types.ch</code></pre><button class="copiar" type="button">Copiar</button></div>
+        <p>El primero hace el análisis completo: léxico, sintáctico y semántico. El segundo muestra los tokens que encontró Flex. Termina con código 0 si no hay errores y con 1 si los hay.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="diapositivas" class="campo campo-noche">
+  <div class="ancho">
+    <div class="cabeza cabeza-fila">
+      <div>
+        <h2>Las diapositivas</h2>
+        <p>Son las 36 de la charla, en el orden en que las presenté. Usa los botones, las flechas del teclado o desliza.</p>
+      </div>
+      <a class="btn btn-oro" href="https://github.com/davidrm-dev/chibchascript/raw/main/recursos/diapositivas/ChibchaScript-charla.pdf">Descargar en PDF</a>
+    </div>
+    <div class="visor">
+      <div class="carril" id="carril" tabindex="0" aria-label="Diapositivas, usa las flechas para pasar"></div>
+      <div class="visor-control">
+        <button class="btn btn-borde" id="ant" type="button" aria-label="Diapositiva anterior">Anterior</button>
+        <p id="contador" aria-live="polite">Diapositiva 1 de 36</p>
+        <button class="btn btn-borde" id="sig" type="button" aria-label="Diapositiva siguiente">Siguiente</button>
+      </div>
+      <div class="miniaturas" id="miniaturas" aria-label="Ir a una diapositiva"></div>
+    </div>
+  </div>
+</section>
+
+<div class="greca" aria-hidden="true"></div>
+
+<section id="lecturas" class="campo campo-lago">
+  <figure class="banda-img">
+    <img src="assets/img/iguaque-2000.jpg" srcset="assets/img/iguaque-1000.jpg 1000w, assets/img/iguaque-2000.jpg 2000w" sizes="100vw" width="2000" height="848" loading="lazy" alt="Pixel art de la laguna de Iguaque al atardecer: Bachué sale del agua con un niño en brazos y una serpiente dorada se enrosca en la laguna.">
+    <figcaption>Bachué sale de la laguna de Iguaque. Según el mito muisca, de ella y de su hijo nació la gente.</figcaption>
+  </figure>
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Lo que leí para la charla</h2>
+      <p>Si quieres ir más allá de las 24 palabras, empieza por el curso de Facundo Saravia. Es libre, gratuito y trae ejercicios.</p>
+    </div>
+    <ul class="libros">
+      <li class="libro libro-grande">
+        <img src="assets/img/saravia-la-madre.jpg" width="465" height="700" loading="lazy" alt="Portada del curso: ilustración «La Madre» de José Ismael Manco Parra.">
+        <div>
+          <h3>Curso de aproximación a la lengua chibcha o muisca. Nivel I</h3>
+          <p class="ref">Facundo Manuel Saravia. Fundación Zaquenzipa, 2015. Licencia CC BY 4.0.</p>
+          <p>Facundo es argentino, vive en Ráquira y estudia el chibcha desde 2011. Su curso me sirvió para entender la gramática básica y cómo se lee lo que dejaron escrito los frailes. Gracias, Facundo.</p>
+          <div class="acciones">
+            <a class="btn btn-oro" href="https://github.com/davidrm-dev/chibchascript/raw/main/recursos/libros/Saravia-Curso-lengua-chibcha-Nivel-I.pdf">Descargar el PDF</a>
+            <a class="btn btn-borde" href="https://zaquenzipa.org/ewExternalFiles/Nivel%20I.pdf">Verlo en zaquenzipa.org</a>
+          </div>
+        </div>
+      </li>
+      <li class="libro">
+        <h3>Diccionario y gramática chibcha</h3>
+        <p class="ref">Manuscrito anónimo de la Biblioteca Nacional de Colombia. Transcripción de María Stella González de Pérez. Instituto Caro y Cuervo, 1.ª edición digital, 2019. ISBN 978-958-611-335-9.</p>
+        <p>De aquí salen todas las palabras clave. No lo subo porque los derechos son del Instituto; se consigue en su sitio.</p>
+        <a class="enlace" href="https://www.caroycuervo.gov.co/">Instituto Caro y Cuervo</a>
+      </li>
+      <li class="libro">
+        <h3>Las gramáticas chibchas de Lugo y Uricoechea, dos momentos de una lengua extinta</h3>
+        <p class="ref">Archivo Histórico, Universidad del Rosario.</p>
+        <p>Compara la gramática de fray Bernardo de Lugo (1619), escrita cuando la lengua todavía se hablaba, con la de Ezequiel Uricoechea (1871), cuando ya era historia.</p>
+        <a class="enlace" href="https://urosario.edu.co/blog-archivo-historico/libros/momentos-de-una-lengua-extinta">Leer en urosario.edu.co</a>
+      </li>
+      <li class="libro">
+        <h3>Recursos del conversatorio Muisca</h3>
+        <p class="ref">Instituto de Lenguas, Universidad Distrital.</p>
+        <p>El resumen de los recursos que se compartieron en un conversatorio sobre la lengua muisca.</p>
+        <a class="enlace" href="https://moodleilud.udistrital.edu.co/files/pdf/Resumen_recursos_conversatorio_MUISCA.pdf">Abrir el PDF</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="pronunciacion" class="campo campo-oro">
+  <div class="ancho video">
+    <figure class="sprite sprite-rana">
+      <img src="assets/img/rana.png" width="640" height="640" loading="lazy" alt="Rana en pixel art al estilo de los petroglifos muiscas.">
+    </figure>
+    <div>
+      <h2>Cómo suena</h2>
+      <p class="grande">Antes de la charla practiqué con el <cite>Taller de aproximación a la pronunciación de la lengua Chibcha</cite>, de Tundama Movie. La parte que más me sirvió empieza en el minuto 18:51.</p>
+      <div class="acciones">
+        <a class="btn btn-noche" href="https://www.youtube.com/watch?v=57S2t6RlllI&amp;t=1131s">Ver desde el minuto 18:51</a>
+        <a class="btn btn-borde-noche" href="https://www.youtube.com/watch?v=57S2t6RlllI">Ver el taller completo</a>
+      </div>
+      <p class="nota">El video está en YouTube, en el canal de Tundama Movie.</p>
+    </div>
+  </div>
+</section>
+
+<div class="greca greca-b" aria-hidden="true"></div>
+
+<section id="autor" class="campo campo-hueso">
+  <div class="ancho autor">
+    <img class="foto" src="assets/img/david-pantano.jpg" width="506" height="900" loading="lazy" alt="David Rodríguez en el Pantano de Vargas, junto al monumento.">
+    <div>
+      <h2>Hola, soy David</h2>
+      <p class="grande">Hago backend y cloud desde Tunja. Fundé el AWS Student Builder Group UPTC. ChibchaScript empezó como un proyecto de compiladores y terminó llevándome a un diccionario de 1619.</p>
+      <p>Si lo usas en una clase, encuentras un error o tienes una palabra mejor para alguna instrucción, abre un issue en GitHub o escríbeme. Las sugerencias sobre el vocabulario me sirven mucho.</p>
+      <ul class="redes">
+        <li><a href="https://www.davidrmdev.com/">davidrmdev.com</a></li>
+        <li><a href="https://github.com/davidrm-dev">GitHub: @davidrm-dev</a></li>
+        <li><a href="https://www.instagram.com/davidrm_py/">Instagram: @davidrm_py</a></li>
+      </ul>
+      <div class="comunidad">
+        <img src="assets/img/sbg-sesion-0.jpg" width="1000" height="750" loading="lazy" alt="Estudiantes en la sesión 0 del AWS Student Builder Group UPTC.">
+        <div>
+          <h3>Únete al Student Builder Group</h3>
+          <p>Es la comunidad de cloud de la UPTC. Ahí están el Instagram, Meetup y el grupo de WhatsApp.</p>
+          <a class="btn btn-morado" href="https://linktr.ee/sbguptctunja">linktr.ee/sbguptctunja</a>
+        </div>
+        <img class="qr" src="assets/img/qr-linktree-sbg.png" width="400" height="400" loading="lazy" alt="Código QR a linktr.ee/sbguptctunja">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="creditos" class="campo campo-noche creditos">
+  <div class="ancho">
+    <h2>Gracias y créditos</h2>
+    <div class="cols">
+      <div>
+        <h3>Gracias</h3>
+        <p>A Facundo Manuel Saravia, por un curso libre que cualquiera puede seguir. Al Instituto Caro y Cuervo, por publicar el diccionario. A las comunidades muiscas de Suba, Bosa, Cota, Chía y Sesquilé, que hoy trabajan para que la lengua vuelva a hablarse. Y a BoyaConf, por el espacio.</p>
+        <h3>Ilustraciones de esta página</h3>
+        <p>El mural, la laguna de Iguaque, el tunjo y la rana los generé con Higgsfield (modelo Nano Banana) a partir de murales andinos y pixel art precolombino. No son obras de artistas muiscas ni piezas de museo.</p>
+      </div>
+      <div>
+        <h3>Imágenes de las diapositivas</h3>
+        <ul class="lista-creditos" id="creditos-img"></ul>
+      </div>
+    </div>
+    <p class="pie">ChibchaScript es un proyecto educativo inspirado en el muisca. No es una traducción ni habla por las comunidades.</p>
+  </div>
+</section>
+</main>
+
+<script src="assets/chibcha-engine.js"></script>
+<script src="assets/ejemplos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

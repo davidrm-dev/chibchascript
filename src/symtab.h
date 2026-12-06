@@ -3,6 +3,10 @@
 
 #define MAX_PARAMS 20
 
+// Contador global de errores (léxicos, sintácticos y semánticos).
+// Las advertencias (por ejemplo, shadowing) no cuentan.
+extern int num_errores;
+
 typedef struct Symbol {
     char* name;
     char* type;          // "Histuca", "Azunga", "Ocasa", "Cubun", "Suna", "Achunoca"
