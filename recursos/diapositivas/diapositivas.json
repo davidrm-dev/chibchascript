@@ -1,0 +1,182 @@
+[
+ {
+  "n": 1,
+  "id": "misterio",
+  "png": "png/01-misterio.png"
+ },
+ {
+  "n": 2,
+  "id": "yo",
+  "png": "png/02-yo.png"
+ },
+ {
+  "n": 3,
+  "id": "descanso",
+  "png": "png/03-descanso.png"
+ },
+ {
+  "n": 4,
+  "id": "palabras",
+  "png": "png/04-palabras.png"
+ },
+ {
+  "n": 5,
+  "id": "hunza",
+  "png": "png/05-hunza.png"
+ },
+ {
+  "n": 6,
+  "id": "zaque",
+  "png": "png/06-zaque.png"
+ },
+ {
+  "n": 7,
+  "id": "dioses",
+  "png": "png/07-dioses.png"
+ },
+ {
+  "n": 8,
+  "id": "muysca",
+  "png": "png/08-muysca.png"
+ },
+ {
+  "n": 9,
+  "id": "familia",
+  "png": "png/09-familia.png"
+ },
+ {
+  "n": 10,
+  "id": "rolo",
+  "png": "png/10-rolo.png"
+ },
+ {
+  "n": 11,
+  "id": "perdida",
+  "png": "png/11-perdida.png"
+ },
+ {
+  "n": 12,
+  "id": "s1537",
+  "png": "png/12-s1537.png"
+ },
+ {
+  "n": 13,
+  "id": "s1619",
+  "png": "png/13-s1619.png"
+ },
+ {
+  "n": 14,
+  "id": "s1770",
+  "png": "png/14-s1770.png"
+ },
+ {
+  "n": 15,
+  "id": "s1787",
+  "png": "png/15-s1787.png"
+ },
+ {
+  "n": 16,
+  "id": "frase",
+  "png": "png/16-frase.png"
+ },
+ {
+  "n": 17,
+  "id": "verdad",
+  "png": "png/17-verdad.png"
+ },
+ {
+  "n": 18,
+  "id": "gueta",
+  "png": "png/18-gueta.png"
+ },
+ {
+  "n": 19,
+  "id": "facundo",
+  "png": "png/19-facundo.png"
+ },
+ {
+  "n": 20,
+  "id": "puente",
+  "png": "png/20-puente.png"
+ },
+ {
+  "n": 21,
+  "id": "enigma",
+  "png": "png/21-enigma.png"
+ },
+ {
+  "n": 22,
+  "id": "navajo",
+  "png": "png/22-navajo.png"
+ },
+ {
+  "n": 23,
+  "id": "castigo",
+  "png": "png/23-castigo.png"
+ },
+ {
+  "n": 24,
+  "id": "formal",
+  "png": "png/24-formal.png"
+ },
+ {
+  "n": 25,
+  "id": "chomsky",
+  "png": "png/25-chomsky.png"
+ },
+ {
+  "n": 26,
+  "id": "todos",
+  "png": "png/26-todos.png"
+ },
+ {
+  "n": 27,
+  "id": "pipeline",
+  "png": "png/27-pipeline.png"
+ },
+ {
+  "n": 28,
+  "id": "lexico",
+  "png": "png/28-lexico.png"
+ },
+ {
+  "n": 29,
+  "id": "acaso",
+  "png": "png/29-acaso.png"
+ },
+ {
+  "n": 30,
+  "id": "demo",
+  "png": "png/30-demo.png"
+ },
+ {
+  "n": 31,
+  "id": "error",
+  "png": "png/31-error.png"
+ },
+ {
+  "n": 32,
+  "id": "cierre",
+  "png": "png/32-cierre.png"
+ },
+ {
+  "n": 33,
+  "id": "d8ddcc28",
+  "png": "png/33-d8ddcc28.png"
+ },
+ {
+  "n": 34,
+  "id": "gracias",
+  "png": "png/34-gracias.png"
+ },
+ {
+  "n": 35,
+  "id": "comunidad",
+  "png": "png/35-comunidad.png"
+ },
+ {
+  "n": 36,
+  "id": "creditos",
+  "png": "png/36-creditos.png"
+ }
+]

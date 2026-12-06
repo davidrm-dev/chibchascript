@@ -126,6 +126,10 @@ archivo.ch → [léxico: chibcha.l] → tokens → [sintáctico: chibcha.y] → 
 - Un intérprete que ejecute el árbol, para que `Muyian bgasqua` imprima de verdad.
 - Comprobar tipos en expresiones (por ejemplo, que no se sume un `Cubun` con un `Histuca`).
 
+## Recursos de la charla
+
+Las diapositivas, el libro de Facundo Saravia, el video de pronunciación y las lecturas están en [`recursos/`](recursos/README.md). La página [`web/`](web/index.html) los reúne con un playground para probar el lenguaje en el navegador.
+
 ## Créditos y fuentes
 
 - González de Pérez, María Stella (ed.). *Diccionario y gramática chibcha*. Instituto Caro y Cuervo, Biblioteca Ezequiel Uricoechea.
