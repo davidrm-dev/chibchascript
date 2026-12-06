@@ -1,4 +1,6 @@
-# Genera los archivos del deck (project/deck.json, deck.css y slides/*.html).
+# Genera la PRIMERA versión del deck (project/deck.json, deck.css y slides/*.html).
+# OJO: el deck se editó después en el visor de claude.ai y project/ ya refleja esa versión
+# (sin portada ni lectura; con facundo y comunidad). Correr este script la sobrescribe.
 import json, os, datetime
 R = os.path.dirname(os.path.abspath(__file__))
 P = os.path.join(R, "project")

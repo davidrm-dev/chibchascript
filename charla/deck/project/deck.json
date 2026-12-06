@@ -1,95 +1,98 @@
 {
- "v": 5,
- "createdOnFiles": {
-  "v": 1,
-  "at": "2026-11-20T15:45:59Z"
- },
- "lists": "css",
- "format": {
-  "v": 1,
-  "shared": [
-   "project/deck.css"
-  ]
- },
- "title": "ChibchaScript: la charla",
- "order": [
-  "portada",
-  "misterio",
-  "yo",
-  "descanso",
-  "palabras",
-  "hunza",
-  "zaque",
-  "dioses",
-  "muysca",
-  "familia",
-  "rolo",
-  "perdida",
-  "s1537",
-  "s1619",
-  "s1770",
-  "s1787",
-  "frase",
-  "verdad",
-  "gueta",
-  "recuperacion",
-  "puente",
-  "enigma",
-  "navajo",
-  "castigo",
-  "formal",
-  "chomsky",
-  "todos",
-  "pipeline",
-  "lexico",
-  "acaso",
-  "demo",
-  "error",
-  "lectura",
-  "cierre",
-  "gracias",
-  "creditos"
- ],
- "cover": "portada",
- "sections": {
-  "s1": {
-   "description": "Apertura: un programa que nadie entiende y quién soy.",
-   "start": "portada"
+  "v": 5,
+  "attachments": {},
+  "createdOnFiles": {
+    "at": "2026-11-20T15:41:56Z",
+    "v": 1
   },
-  "s2": {
-   "description": "Bajo nuestros pies: Hunza, los dioses y qué significa muisca.",
-   "start": "descanso"
+  "designSystems": [],
+  "faces": {
+    "archivo": {
+      "family": "Archivo",
+      "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+    }
   },
-  "s3": {
-   "description": "Cómo se pierde una lengua, en cuatro momentos.",
-   "start": "perdida"
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
   },
-  "s4": {
-   "description": "La recuperación, y dos lenguas en la guerra: Enigma y el navajo.",
-   "start": "recuperacion"
+  "lists": "css",
+  "order": [
+    "misterio",
+    "yo",
+    "descanso",
+    "palabras",
+    "hunza",
+    "zaque",
+    "dioses",
+    "muysca",
+    "familia",
+    "rolo",
+    "perdida",
+    "s1537",
+    "s1619",
+    "s1770",
+    "s1787",
+    "frase",
+    "verdad",
+    "gueta",
+    "facundo",
+    "puente",
+    "enigma",
+    "navajo",
+    "castigo",
+    "formal",
+    "chomsky",
+    "todos",
+    "pipeline",
+    "lexico",
+    "acaso",
+    "demo",
+    "error",
+    "cierre",
+    "d8ddcc28",
+    "gracias",
+    "comunidad",
+    "creditos"
+  ],
+  "sections": {
+    "s1": {
+      "before": null,
+      "description": "Apertura: un programa que nadie entiende y quién soy.",
+      "start": "misterio"
+    },
+    "s2": {
+      "description": "Bajo nuestros pies: Hunza, los dioses y qué significa muisca.",
+      "start": "descanso"
+    },
+    "s3": {
+      "description": "Cómo se pierde una lengua, en cuatro momentos.",
+      "start": "perdida"
+    },
+    "s4": {
+      "before": null,
+      "description": "La recuperación, y dos lenguas en la guerra: Enigma y el navajo.",
+      "start": "facundo"
+    },
+    "s5": {
+      "description": "Qué es un lenguaje formal y quién funciona así.",
+      "start": "formal"
+    },
+    "s6": {
+      "description": "ChibchaScript por dentro y la demo.",
+      "start": "pipeline"
+    },
+    "s7": {
+      "before": null,
+      "description": "Cierre: leer el programa juntos.",
+      "start": "cierre"
+    }
   },
-  "s5": {
-   "description": "Qué es un lenguaje formal y quién funciona así.",
-   "start": "formal"
-  },
-  "s6": {
-   "description": "ChibchaScript por dentro y la demo.",
-   "start": "pipeline"
-  },
-  "s7": {
-   "description": "Cierre: leer el programa juntos.",
-   "start": "lectura"
-  }
- },
- "faces": {
-  "archivo": {
-   "family": "Archivo",
-   "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"
-  },
-  "jetbrains-mono": {
-   "family": "JetBrains Mono",
-   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
-  }
- },
- "designSystems": []
+  "title": "ChibchaScript: la charla"
 }

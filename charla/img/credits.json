@@ -318,5 +318,56 @@
     "credit": "\"Ezequiel Uricoechea / A. Quinet\" by Quinet, Alexandre (1837-1900). Fonction indéterminée, public domain, via Wikimedia Commons",
     "notes": [],
     "saved": "2026-11-20T15:29:12.703Z"
+  },
+  {
+    "file": "img/saravia-la-madre.jpg",
+    "media": "image",
+    "title": "La Madre (portada del Curso de aproximación a la lengua chibcha o muisca, Nivel I)",
+    "creator": "José Ismael Manco Parra; libro de Facundo Manuel Saravia",
+    "date": "2015",
+    "license": "CC BY 4.0",
+    "licenseCode": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://zaquenzipa.org/ewExternalFiles/Nivel%20I.pdf"
+  },
+  {
+    "file": "img/luna-chia.jpg",
+    "media": "image",
+    "title": "Luna (foto para Chía)",
+    "creator": "David Rodríguez Medina",
+    "license": "archivo personal",
+    "source": "foto propia"
+  },
+  {
+    "file": "img/david-boyaconf-2025.jpg",
+    "media": "image",
+    "title": "David en BoyaConf 2025",
+    "creator": "David Rodríguez Medina",
+    "license": "archivo personal",
+    "source": "https://www.davidrmdev.com/"
+  },
+  {
+    "file": "img/david-zetaquira.jpg",
+    "media": "image",
+    "title": "Charla en Zetaquirá",
+    "creator": "David Rodríguez Medina",
+    "license": "archivo personal",
+    "source": "https://www.davidrmdev.com/"
+  },
+  {
+    "file": "img/sbg-sesion-0.jpg",
+    "media": "image",
+    "title": "Sesión 0 del AWS Student Builder Group UPTC",
+    "creator": "David Rodríguez Medina",
+    "license": "archivo personal",
+    "source": "https://www.davidrmdev.com/"
+  },
+  {
+    "file": "img/david-pantano.jpg",
+    "media": "image",
+    "title": "David en el Pantano de Vargas",
+    "creator": "David Rodríguez Medina",
+    "license": "archivo personal",
+    "source": "foto propia"
   }
 ]
